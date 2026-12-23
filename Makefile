@@ -10,6 +10,7 @@ check:
 	cmp LICENSE packages/mr-qa-report-kit/LICENSE
 	cmp LICENSE packages/mr-qa-scan-kit/LICENSE
 	cmp LICENSE packages/mr-qa-phantom-kit/LICENSE
+	cmp LICENSE packages/mr-qa-web-build/LICENSE
 web-check:
 	npm run build
 	npm run check

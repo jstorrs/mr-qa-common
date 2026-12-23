@@ -70,6 +70,8 @@ jobs:
             uv build --wheel --package mr-qa-scan-kit -o dist
           release "mr-qa-phantom-kit-$(uv version --package mr-qa-phantom-kit --short)" \
             uv build --wheel --package mr-qa-phantom-kit -o dist
+          release "mr-qa-web-build-$(uv version --package mr-qa-web-build --short)" \
+            uv build --wheel --package mr-qa-web-build -o dist
           release "nifti-viewer-$(npm_version nifti-viewer)" \
             npm pack --workspace @qa-shell/nifti-viewer --pack-destination dist
           release "web-kit-$(npm_version web-kit)" \

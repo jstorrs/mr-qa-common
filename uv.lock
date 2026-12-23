@@ -11,6 +11,7 @@ members = [
     "mr-qa-phantom-kit",
     "mr-qa-report-kit",
     "mr-qa-scan-kit",
+    "mr-qa-web-build",
 ]
 
 [manifest.dependency-groups]
@@ -318,6 +319,17 @@ requires-dist = [
     { name = "numpy", marker = "extra == 'nifti'", specifier = ">=2.3.4" },
 ]
 provides-extras = ["nifti", "convert"]
+
+[[package]]
+name = "mr-qa-web-build"
+version = "0.1.0"
+source = { editable = "packages/mr-qa-web-build" }
+dependencies = [
+    { name = "packaging" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "packaging", specifier = ">=25" }]
 
 [[package]]
 name = "mypy"
