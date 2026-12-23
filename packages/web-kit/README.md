@@ -12,7 +12,7 @@ so its two workers end up in the project's single HTML file.
 ## Install
 
 ```console
-$ npm install https://github.com/jstorrs/mr-qa-common/releases/download/web-kit-0.2.0/mr-qa-web-kit-0.2.0.tgz
+$ npm install https://github.com/jstorrs/mr-qa-common/releases/download/web-kit-0.3.0/mr-qa-web-kit-0.3.0.tgz
 ```
 
 The project lists the peer dependencies itself, at the versions given here.
@@ -21,6 +21,8 @@ The project lists the peer dependencies itself, at the versions given here.
 
 - `core/` is pure: no DOM, files or workers.
 - `shell/` reads files, starts the workers and draws the page's shared controls.
+- `build/` is the project's Vite config and its plugins, in plain JavaScript.
+- `e2e/browsers.mjs` drives Chrome, Firefox or WebKit for a project's end-to-end tests.
 
 Modules are imported one by one:
 
@@ -32,6 +34,21 @@ import { mountIntake } from '@mr-qa/web-kit/shell/intake-ui';
 Add `/// <reference types="@mr-qa/web-kit/ambient" />` for the build constants and
 the dcm2niix glue. The project's Vite config defines `__DCM2NIIX_VERSION__` and
 its app version.
+
+## Build
+
+`web/build.json` names the project's pages and what each one carries.
+[mr-qa-web-build](../mr-qa-web-build/) describes the file, and vendors Pyodide
+and the wheels it lists. The rest is two lines of config and one script:
+
+```js
+// web/vite.config.mjs
+import { webConfig } from '@mr-qa/web-kit/build/vite.mjs';
+export default webConfig(import.meta.dirname);
+```
+
+`vite build` makes the first page, `vite build --mode <name>` another, and
+`mr-qa-size-check` fails when a page is over its budget.
 
 ## What a project supplies
 
