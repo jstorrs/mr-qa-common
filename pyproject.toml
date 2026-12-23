@@ -1,7 +1,7 @@
 # uv workspace root for the code fmri-qa and acr-mr-qa share. It builds nothing
 # and holds the development environment and the tool configuration.
 [tool.uv.workspace]
-members = ["packages/*"]
+members = ["packages/mr-qa-report-kit"]
 
 [dependency-groups]
 dev = [
