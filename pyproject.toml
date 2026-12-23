@@ -1,7 +1,11 @@
 # uv workspace root for the code fmri-qa and acr-mr-qa share. It builds nothing
 # and holds the development environment and the tool configuration.
 [tool.uv.workspace]
-members = ["packages/mr-qa-report-kit", "packages/mr-qa-scan-kit"]
+members = [
+    "packages/mr-qa-report-kit",
+    "packages/mr-qa-scan-kit",
+    "packages/mr-qa-phantom-kit",
+]
 
 [dependency-groups]
 dev = [
@@ -37,16 +41,28 @@ convention = "numpy"
 [tool.mypy]
 python_version = "3.13"
 strict = true
-files = ["packages/mr-qa-report-kit/src", "packages/mr-qa-scan-kit/src"]
+files = [
+    "packages/mr-qa-report-kit/src",
+    "packages/mr-qa-scan-kit/src",
+    "packages/mr-qa-phantom-kit/src",
+]
 # Partial stubs that fix the return types nibabel ships imprecisely.
 mypy_path = "stubs"
 
 [tool.pyright]
-include = ["packages/mr-qa-report-kit/src", "packages/mr-qa-scan-kit/src"]
+include = [
+    "packages/mr-qa-report-kit/src",
+    "packages/mr-qa-scan-kit/src",
+    "packages/mr-qa-phantom-kit/src",
+]
 stubPath = "stubs"
 pythonVersion = "3.13"
 typeCheckingMode = "standard"
 
 [tool.pytest.ini_options]
-testpaths = ["packages/mr-qa-report-kit/tests", "packages/mr-qa-scan-kit/tests"]
+testpaths = [
+    "packages/mr-qa-report-kit/tests",
+    "packages/mr-qa-scan-kit/tests",
+    "packages/mr-qa-phantom-kit/tests",
+]
 addopts = "--tb=short --import-mode=importlib"
