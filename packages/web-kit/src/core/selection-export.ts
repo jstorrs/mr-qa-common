@@ -1,8 +1,8 @@
 /** A selected-series archive holds references only. Opening original files belongs to the ZIP writer. */
 import { archiveStem } from './export-name';
 import { REPORT_INDEX_STEM } from './report-page';
-import { acquisitionOf, categories, type Category, type SessionFormat, type SessionIndex, type SessionSeries } from './session-index';
-import type { Report, ResultKey, Run, Shape } from './run';
+import { SESSION_VERSION, acquisitionOf, categories, type Category, type SavedFailure, type SessionFormat, type SessionIndex, type SessionSeries } from './session-index';
+import type { Report, Result, ResultKey, Run, Shape } from './run';
 import type { SeriesKey, StudySeries, Source } from './types';
 
 export { categories, type Category } from './session-index';
@@ -27,6 +27,14 @@ const textSizes = (owner: object, html: string, json: string) => {
   }
   return sizes;
 };
+
+/** Cancelled work was not a failure: it reopens as not processed. */
+const failureOf = (result: Result): SavedFailure | null => {
+  if (result.status !== 'failed' || result.cause.kind === 'cancelled') return null;
+  return { stage: result.cause.kind === 'failure' ? result.cause.stage : null, reason: result.cause.reason };
+};
+const warningsOf = (result: Result): readonly string[] =>
+  result.status === 'done' ? result.report.warnings : result.status === 'failed' && result.cause.kind === 'failure' ? result.cause.warnings : [];
 
 /** `stem` is the name of the page in the export, which can differ from the report's own. */
 export interface IndexedReport {
@@ -94,10 +102,12 @@ export const selectionExport = <P extends Shape>(options: ExportOptions<P>): Sel
         indexedReports.push({ stem, report: result.report });
       }
       const role = result.status !== 'imported' && matched ? roleOf?.({ job: matched.index, result: i }) ?? null : null;
-      return { stem, role, analyzed: result.status === 'done', sidecar: sidecar !== null, warnings: result.status === 'done' ? result.report.warnings : [] };
+      return { stem, role, analyzed: result.status === 'done', sidecar: sidecar !== null,
+        failure: result.status === 'imported' ? null : failureOf(result), warnings: result.status === 'imported' ? [] : warningsOf(result) };
     });
     const role = (intakeRole ? intakeRole(series.key) : matched?.job.series.requestedRole) ?? null;
     seriesIndex.push({ folder, role, count: 'instances' in series ? series.instances.length : 1,
+      failure: matched?.job.status === 'failed' ? matched.job.reason : null,
       outputs: indexed, acquisition: acquisitionOf(series) });
   }
   const summary = overall && unique(overall.stem);
@@ -114,7 +124,7 @@ export const selectionExport = <P extends Shape>(options: ExportOptions<P>): Sel
     if (!picked('dicom') && !picked('nifti')) return entries;
     const reports = picked('results') || picked('reports');
     const index: SessionIndex<P['role']> = {
-      version: 1,
+      version: SESSION_VERSION,
       categories: available,
       series: seriesIndex.filter((s) => picked('dicom') || s.outputs.length).map((s) => ({
         ...s,
@@ -123,7 +133,7 @@ export const selectionExport = <P extends Shape>(options: ExportOptions<P>): Sel
           ...o,
           analyzed: reports && o.analyzed,
           sidecar: picked('nifti') && o.sidecar,
-          warnings: picked('results') ? o.warnings : [],
+          warnings: picked('results') || o.failure ? o.warnings : [],
         })),
       })),
       overall: reports ? summary : null,

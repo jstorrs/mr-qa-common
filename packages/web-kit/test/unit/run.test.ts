@@ -44,13 +44,12 @@ const second = { job: 1, result: 0 };
 const preflight: RunEvent = { type: 'preflight-ready', at: first, preflight: { kind: 'ready', facts: { kind: 'axial', series: 'series', protocol: [] }, warnings: [] } };
 const named: RunEvent[] = [...bothConverted, { type: 'named', names: NAMES }, preflight, { ...preflight, at: second }];
 const selected: RunEvent = { type: 'prepare-analysis', selected: [first, second] };
-const report = (stem: string): Analysis => ({ kind: 'report', stem, html: '<html>', documentText: '{"tr": 2.0}\n', resultText: '{}', warnings: ['w'] });
+const report = (stem: string): Analysis => ({ kind: 'report', stem, html: '<html>', documentText: '{"tr": 2.0}\n', warnings: ['w'] });
 const failure = (stem: string): Analysis => ({
   kind: 'failure',
   stem,
   stage: 'analyze',
   reason: 'invalid frame count 2',
-  resultText: '{}',
   warnings: [],
 });
 
@@ -376,29 +375,27 @@ describe('stop', () => {
 describe('parse', () => {
   test('a report keeps the document text verbatim', () => {
     const text =
-      '{"kind": "report", "stem": "s", "html": "<p>", "record": {"tr": 2.0}, "warnings": ["w"], "record_document_json": "{\\n  \\"tr\\": 2.0\\n}\\n", "result_json": "{\\"tr\\": 2.0}"}';
+      '{"kind": "report", "stem": "s", "html": "<p>", "record": {"tr": 2.0}, "warnings": ["w"], "record_document_json": "{\\n  \\"tr\\": 2.0\\n}\\n"}';
     expect(parseAnalysis(text, 's')).toEqual({
       kind: 'report',
       stem: 's',
       html: '<p>',
       documentText: '{\n  "tr": 2.0\n}\n',
-      resultText: '{"tr": 2.0}',
       warnings: ['w'],
     });
     expect(() => parseAnalysis(text, 'other')).toThrow('unexpected result');
   });
 
   test('a failure keeps stage and reason', () => {
-    const text = '{"kind": "failure", "stem": "s", "stage": "analyze", "reason": "short", "warnings": [], "result_json": "{}"}';
-    expect(parseAnalysis(text, 's')).toEqual({ kind: 'failure', stem: 's', stage: 'analyze', reason: 'short', resultText: '{}', warnings: [] });
+    const text = '{"kind": "failure", "stem": "s", "stage": "analyze", "reason": "short", "warnings": []}';
+    expect(parseAnalysis(text, 's')).toEqual({ kind: 'failure', stem: 's', stage: 'analyze', reason: 'short', warnings: [] });
     expect(() => parseAnalysis(text, 'other')).toThrow('unexpected result');
   });
 
   test.each([
     'not json',
     '[]',
-    '{"kind": "report", "stem": "s", "html": "", "warnings": [], "result_json": "{}"}',
-    '{"kind": "failure", "stem": "s", "stage": "decode", "reason": "x", "warnings": []}',
+    '{"kind": "report", "stem": "s", "html": "", "warnings": []}',
     '{"kind": "failure", "stem": "s", "stage": "save", "reason": "x", "warnings": []}',
     '{"kind": "failure", "stem": "s", "stage": "decode", "reason": "x", "warnings": [1]}',
   ])('anything else is refused: %s', (text) => {

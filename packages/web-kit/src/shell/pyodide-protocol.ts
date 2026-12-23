@@ -7,7 +7,6 @@ export type ImageArgs = readonly [nifti: Uint8Array, sidecar: Uint8Array | null,
 export interface BaseBridge {
   analyze_json: ImageArgs;
   names_json: readonly [files: Map<string, Uint8Array>];
-  document_json: readonly [results: readonly string[]];
   contract_json: readonly [];
 }
 export type BridgeFn<B extends BaseBridge = BaseBridge> = keyof B & string;
@@ -51,11 +50,6 @@ export const baseArguments: ArgumentChecks = {
   names_json: (args) => {
     if (args.length !== 1 || !(args[0] instanceof Map)) return false;
     for (const [name, bytes] of args[0]) if (typeof name !== 'string' || !(bytes instanceof Uint8Array)) return false;
-    return true;
-  },
-  document_json: (args) => {
-    if (args.length !== 1 || !Array.isArray(args[0])) return false;
-    for (const text of args[0]) if (typeof text !== 'string') return false;
     return true;
   },
   contract_json: (args) => args.length === 0,

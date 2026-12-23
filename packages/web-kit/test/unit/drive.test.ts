@@ -11,7 +11,7 @@ interface Plain {
 }
 const file = (name: string): OutputFile => ({ name, buf: new ArrayBuffer(1) });
 const report = (stem: string): string =>
-  JSON.stringify({ kind: 'report', stem, html: '<html>', record_document_json: '{}\n', result_json: '{}', warnings: [] });
+  JSON.stringify({ kind: 'report', stem, html: '<html>', record_document_json: '{}\n', warnings: [] });
 
 const setup = (initial: Run<Plain>, options: Partial<ProcessingDrive<Plain>> = {}) => {
   let run = initial;

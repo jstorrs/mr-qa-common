@@ -5,6 +5,7 @@ import { parseSessionIndex, type SessionFormat, type SessionIndex } from '../cor
 import type { Expansion } from './archive';
 import type { ScanInput } from './source';
 
+/** `index` is null only for an export that holds records or reports without any images. */
 export interface SessionFiles<R extends string = string> {
   readonly index: SessionIndex<R> | null;
   readonly dicom: ScanInput[];
@@ -67,16 +68,12 @@ export const openSession = async <R extends string>(expanded: Expansion, signal:
       else return invalid();
     } else return invalid();
   }
-  if (!manifest && dicom.length && images.size && ![...folders].some((f) => images.has(f))) return null;
-  if (!manifest && !records.size && !summaries.size && !pages.size && (!dicom.length || !images.size)) return null;
+  // Images without the index are ordinary files, whatever folders they are in.
+  if (!manifest && (dicom.length || images.size || sidecars.size)) return null;
   if (skipped.length || [...sidecars].some((stem) => !images.has(stem)) || summaries.size > 1)
     throw new Error('Incomplete or inconsistent exported files. Open a complete export.');
   const index = manifest ? parseSessionIndex(await readText(manifest, signal), format) : null;
-  // The export writes the linked index again. An earlier export could give a series this stem, so keep a page that has one.
-  const isSeries = index
-    ? index.overall === REPORT_INDEX_STEM || index.series.some((s) => s.outputs.some((o) => o.stem === REPORT_INDEX_STEM))
-    : [records, summaries].some((saved) => saved.has(REPORT_INDEX_STEM)) || images.has(REPORT_INDEX_STEM);
-  if (!isSeries) pages.delete(REPORT_INDEX_STEM);
+  pages.delete(REPORT_INDEX_STEM); // the export writes it again, and gives no series this stem
   if (index) {
     const outputs = new Set(index.series.flatMap((s) => s.outputs.map((o) => o.stem)));
     const available = { dicom: dicom.length, nifti: images.size, results: records.size + summaries.size, reports: pages.size };

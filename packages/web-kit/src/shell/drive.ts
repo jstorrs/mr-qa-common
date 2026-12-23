@@ -230,13 +230,3 @@ export const drivePreflight = <P extends Shape>(d: Drive<P>): Promise<void> => d
 export const driveAnalysis = <P extends Shape>(d: Drive<P>): Promise<void> => driveSteps(d, async () => {
   await analyzeAll(d);
 });
-
-/** Compatibility helper for existing non-UI callers: run conversion, select every result, then analyze. */
-export const drive = async <S, P extends Shape>(d: ConversionDrive<S, P>): Promise<void> => {
-  await driveConversion(d);
-  if (!d.signal.aborted) {
-    const selected = d.run().jobs.flatMap((job, j) => job.status === 'converted' ? job.results.flatMap((r, i) => r.status === 'ready-to-analyze' ? [{ job: j, result: i }] : []) : []);
-    d.dispatch({ type: 'prepare-analysis', selected });
-    await driveAnalysis(d);
-  }
-};

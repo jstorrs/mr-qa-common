@@ -12,7 +12,7 @@ so its two workers end up in the project's single HTML file.
 ## Install
 
 ```console
-$ npm install https://github.com/jstorrs/mr-qa-common/releases/download/web-kit-0.1.0/mr-qa-web-kit-0.1.0.tgz
+$ npm install https://github.com/jstorrs/mr-qa-common/releases/download/web-kit-0.2.0/mr-qa-web-kit-0.2.0.tgz
 ```
 
 The project lists the peer dependencies itself, at the versions given here.
