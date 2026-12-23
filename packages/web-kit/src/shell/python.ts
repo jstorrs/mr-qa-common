@@ -2,7 +2,7 @@
  * The main thread's side of the Pyodide worker: reads the embedded assets out of the page, boots the worker with them,
  * and turns `call`s into promises of the bridge's JSON strings.
  */
-import { parseEncodedAsset, type EncodedAsset } from '../core/assets';
+import { takeAssets } from './embedded-assets';
 import { isFromWorker, type BaseBridge, type BootStage, type BridgeCall, type FromWorker, type ToWorker } from './pyodide-protocol';
 
 /** Failure during startup and a crash after readiness are both terminal. */
@@ -26,20 +26,6 @@ export interface Python<B extends BaseBridge = BaseBridge> {
   /** Run one bridge function; resolves with its JSON string, verbatim. */
   call(...call: BridgeCall<B>): Promise<string>;
 }
-
-/**
- * Take the inert asset blocks out of the page (scripts/vite-pyodide.mjs writes them) and parse them. Each element is
- * removed: its text has been copied into the boot message, and the page must not hold tens of megabytes twice.
- */
-const takeAssets = (): EncodedAsset[] => {
-  const blocks = [...document.querySelectorAll<HTMLScriptElement>('script[type="application/octet-stream"][data-name]')];
-  if (blocks.length === 0) throw new Error('This page has no embedded Python. Build it with `make web`.');
-  return blocks.map((el) => {
-    const asset = parseEncodedAsset(el.dataset, el.textContent ?? '');
-    el.remove();
-    return asset;
-  });
-};
 
 type Pending = { readonly resolve: (v: string) => void; readonly reject: (e: Error) => void };
 

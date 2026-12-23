@@ -1,5 +1,5 @@
 /**
- * Where a `fetch` inside the Pyodide worker goes. Pure: the worker's shim (src/shell/pyodide.worker.ts) serves the
+ * Where a `fetch` inside the Pyodide worker goes. Pure: the worker's shim (src/shell/pyodide-boot.ts) serves the
  * route this picks. Pyodide is loaded with `indexURL` and `packageBaseUrl` both `ASSET_BASE`, so every file it wants is
  * requested as `ASSET_BASE + <file name>`. `.invalid` never resolves (RFC 2606), so a request that slipped past the shim
  * could not reach anything either. Nothing else is ever fetched, `data:` and `blob:` included: the page's CSP has no

@@ -26,8 +26,9 @@ export const reportPage = ({ title, intro, columns, rows }: ReportPage): string 
 <style>
 :root{color-scheme:light dark}
 body{max-width:72rem;margin:auto;padding:1.5rem;font:14px/1.5 system-ui,sans-serif}
-h1{font-size:26px}table{border-collapse:collapse;width:100%;text-align:left;overflow-wrap:anywhere}
+h1{font-size:26px}table{border-collapse:collapse;width:100%;text-align:left}
 th,td{padding:.75em .5em;border-bottom:1px solid GrayText;vertical-align:top}
+tbody th,td:last-child{overflow-wrap:anywhere}
 @media print{:root{color-scheme:light}}
 </style></head><body><main>
 <h1>${escapeHtml(title)}</h1>

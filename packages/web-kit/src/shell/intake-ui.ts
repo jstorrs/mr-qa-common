@@ -306,8 +306,11 @@ export const mountIntake = <R extends string, V extends SeriesView, S extends Re
         const saved = await options.restore(session, dicomStudies, signal);
         if (!current() || signal.aborted) return;
         restored = saved;
-        const note = session.index ? 'Opened saved session. Review the saved assignments before processing.'
-          : 'Opened an older export without an index. Check assignments and warnings against the original reports.';
+        const roles = options.format.roles.length > 0;
+        const note = session.index
+          ? `Opened saved session.${roles ? ' Review the saved assignments before processing.' : ''}`
+          : roles ? 'Opened an older export without an index. Check assignments and warnings against the original reports.'
+          : 'Opened an export without an index. Check warnings against the original reports.';
         log(note);
         outcome.notify(note, 'ok');
       }

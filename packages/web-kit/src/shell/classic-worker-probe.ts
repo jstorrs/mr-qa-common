@@ -4,7 +4,7 @@
  * `importScripts("data:text/javascript,")` and throws "Classic web workers are not supported" when the probe loads.
  * This worker has to be classic (an ES-module blob worker fails on file:// in Chrome), and Pyodide loads no script at
  * run time here: pyodide.asm.mjs is bundled into the worker (web/README.md, "Boot path"). So the probe is answered here,
- * as a module worker would answer it, before Pyodide's module body runs: src/shell/pyodide.worker.ts imports this
+ * as a module worker would answer it, before Pyodide's module body runs: src/shell/pyodide-boot.ts imports this
  * first. Without it the page's CSP happens to block the probe's `data:` URL, which gives the same answer but raises a
  * `securitypolicyviolation` on every boot.
  */
