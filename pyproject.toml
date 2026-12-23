@@ -1,0 +1,42 @@
+# uv workspace root for the code fmri-qa and acr-mr-qa share. It builds nothing
+# and holds the development environment and the tool configuration.
+[tool.uv.workspace]
+members = ["packages/*"]
+
+[dependency-groups]
+dev = [
+    "mypy>=1.18",
+    "pyright>=1.1.390",
+    "pytest>=8.0",
+    "ruff>=0.13",
+]
+
+[tool.ruff]
+line-length = 88
+target-version = "py313"
+
+[tool.ruff.lint]
+select = [
+    "E", "W", "F", "I", "B", "UP", "SIM", "RET", "PIE", "FURB", "C4", "S",
+    "BLE", "PERF", "PLE", "PLC", "PLW", "PTH", "G", "A", "T20", "RUF", "D",
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101", "D"]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+files = ["packages/mr-qa-report-kit/src"]
+
+[tool.pyright]
+include = ["packages/mr-qa-report-kit/src"]
+pythonVersion = "3.13"
+typeCheckingMode = "standard"
+
+[tool.pytest.ini_options]
+testpaths = ["packages/mr-qa-report-kit/tests"]
+addopts = "--tb=short --import-mode=importlib"

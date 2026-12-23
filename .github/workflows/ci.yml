@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.3.3
+        with:
+          version: "0.9.8"
+          enable-cache: true
+      - run: uv python install
+      - run: uv sync --all-packages --locked
+      - run: make check
+
+  # Publish the wheel once per version. A version already released is left alone.
+  release:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.3.3
+        with:
+          version: "0.9.8"
+      - name: Release a new version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(uv version --package mr-qa-report-kit --short)
+          tag="mr-qa-report-kit-$version"
+          if gh release view "$tag" > /dev/null 2>&1; then
+            echo "$tag is already released"
+            exit 0
+          fi
+          uv build --wheel --package mr-qa-report-kit -o dist
+          gh release create "$tag" dist/*.whl --target "$GITHUB_SHA" --title "$tag" --generate-notes
