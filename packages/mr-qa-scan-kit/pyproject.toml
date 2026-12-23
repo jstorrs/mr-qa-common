@@ -1,0 +1,42 @@
+[project]
+name = "mr-qa-scan-kit"
+version = "0.1.0"
+description = "DICOM import, NIfTI decoding and file handling shared by fmri-qa and acr-mr-qa"
+readme = "README.md"
+requires-python = ">=3.13"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+    { name = "Judd Storrs", email = "jstorrs@gmail.com" },
+]
+keywords = ["MRI", "phantom", "quality assurance", "DICOM", "NIfTI"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Healthcare Industry",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.13",
+    "Typing :: Typed",
+]
+# Standard library only, so each project's core and browser page can use it as
+# it is. The extras add what reading and converting scans need.
+dependencies = []
+
+[project.optional-dependencies]
+# `mrqa_scan_kit.nifti`
+nifti = [
+    "nibabel>=5.3.2",
+    "numpy>=2.3.4",
+]
+# `mrqa_scan_kit.convert.session`. Pyodide has no build of the native converter.
+convert = [
+    "dcm2niix>=1.0.20250506; sys_platform != 'emscripten'",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mrqa_scan_kit"]
