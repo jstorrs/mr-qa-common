@@ -17,7 +17,6 @@ describe('isToWorker', () => {
     { type: 'call', id: 0, fn: 'analyze_json', args: [bytes, null, 'scan'] },
     { type: 'call', id: 2, fn: 'names_json', args: [new Map([['scan.json', bytes]])] },
     { type: 'call', id: 3, fn: 'contract_json', args: [] },
-    { type: 'call', id: 5, fn: 'document_json', args: [['{}', '{}']] },
   ] satisfies ToWorker[])('accepts %j', (m) => {
     expect(isToWorker(m, baseArguments)).toBe(true);
   });
@@ -41,10 +40,6 @@ describe('isToWorker', () => {
     ['names_json', [new Map(), 'extra']],
     ['names_json', [new Map([[1, bytes]])]],
     ['names_json', [new Map([['scan.json', '{}']])]],
-    ['document_json', []],
-    ['document_json', ['{}']],
-    ['document_json', [['{}', 2]]],
-    ['document_json', [Array(1)]],
     ['contract_json', [null]],
   ])('refuses %s with arguments %j', (fn, args) => {
     expect(isToWorker({ type: 'call', id: 0, fn, args }, baseArguments)).toBe(false);

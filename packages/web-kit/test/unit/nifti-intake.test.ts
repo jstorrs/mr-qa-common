@@ -65,7 +65,7 @@ describe('readNiftiFiles', () => {
     const scan = job.results.find((r) => r.stem === 'scan')!;
     const preflight = { kind: 'ready', facts: { kind: 'axial', series: 'scan', protocol: [] }, warnings: [] } as const;
     const bundle = seriesBundle({ ...scan, status: 'done', preflight, report: {
-      kind: 'report', stem: 'scan', html: 'new report', documentText: '{}', resultText: '{}', warnings: [],
+      kind: 'report', stem: 'scan', html: 'new report', documentText: '{}', warnings: [],
     } }, new Date(0));
     const names = bundle.entries.map((entry) => entry.name);
     expect(new Set(names).size).toBe(names.length);

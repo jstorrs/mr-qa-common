@@ -1,5 +1,6 @@
 /** Links the original series and reviewed roles to files in a selected-series export. */
 import { encodingSteps } from './acquisition-matrix';
+import { STAGES, type Stage } from './run';
 import type { NiftiSeries, StudySeries } from './types';
 import { safeStem } from './export-name';
 
@@ -11,12 +12,20 @@ export interface SessionFormat<R extends string = string> {
 export const categories = ['dicom', 'nifti', 'results', 'reports'] as const;
 export type Category = typeof categories[number];
 
+/** Why an output has no report. `stage` is Python's, or null when the page could not complete the analysis. */
+export interface SavedFailure {
+  readonly stage: Stage | null;
+  readonly reason: string;
+}
+
 export interface SessionOutput<R extends string = string> {
   readonly stem: string;
   readonly role: R | null;
   /** The requested record and/or HTML should be present for this output. */
   readonly analyzed: boolean;
   readonly sidecar: boolean;
+  /** Null for an output that was analyzed, or never tried. */
+  readonly failure: SavedFailure | null;
   readonly warnings: readonly string[];
 }
 
@@ -34,11 +43,16 @@ export interface SessionSeries<R extends string = string> {
   readonly folder: string;
   readonly role: R | null;
   readonly count: number;
+  /** Why the conversion gave no output. */
+  readonly failure: string | null;
   readonly outputs: readonly SessionOutput<R>[];
 }
 
+/** Raise it with any change to the index. Only this version is read. */
+export const SESSION_VERSION = 2;
+
 export interface SessionIndex<R extends string = string> {
-  readonly version: 1;
+  readonly version: typeof SESSION_VERSION;
   readonly categories: readonly Category[];
   readonly series: readonly SessionSeries<R>[];
   readonly overall: string | null;
@@ -57,6 +71,10 @@ const roleIn = <R extends string>(roles: readonly R[]) => (value: unknown): R | 
   if (value === null) return null;
   return roles.find((r) => r === value) ?? invalid('unknown role');
 };
+
+const isReason = (value: unknown): value is string => typeof value === 'string' && value !== '';
+const isFailure = (value: unknown): value is SavedFailure => fields(value, ['stage', 'reason']) && isReason(value.reason) &&
+  (value.stage === null || STAGES.some((stage) => stage === value.stage));
 
 const positive = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x) && x > 0;
 const steps = (x: unknown): x is number => positive(x) && Number.isSafeInteger(x);
@@ -144,8 +162,10 @@ const parse = <R extends string>(text: string, roles: readonly R[]): SessionInde
   } catch {
     return invalid('expected JSON');
   }
-  if (!fields(data, ['version', 'categories', 'series', 'overall']) || data.version !== 1 || !Array.isArray(data.series) || data.series.length === 0)
-    return invalid('expected a version 1 session with at least one series');
+  if (typeof data === 'object' && data !== null && 'version' in data && Number.isInteger(data.version) && data.version !== SESSION_VERSION)
+    return invalid(`it was saved in format ${data.version}, and this page reads format ${SESSION_VERSION}`);
+  if (!fields(data, ['version', 'categories', 'series', 'overall']) || data.version !== SESSION_VERSION || !Array.isArray(data.series) || data.series.length === 0)
+    return invalid('expected a session with at least one series');
 
   if (!Array.isArray(data.categories) || !data.categories.every((c) => categories.includes(c)) ||
     new Set(data.categories).size !== data.categories.length || !(data.categories.includes('dicom') || data.categories.includes('nifti')))
@@ -165,19 +185,22 @@ const parse = <R extends string>(text: string, roles: readonly R[]): SessionInde
   };
   const assigned = new Set<R>();
   const series = data.series.map((item: unknown): SessionSeries<R> => {
-    const keys = ['folder', 'role', 'count', 'outputs'];
+    const keys = ['folder', 'role', 'count', 'failure', 'outputs'];
     if ((!fields(item, keys) && !fields(item, [...keys, 'acquisition'])) || typeof item.count !== 'number' ||
       !Number.isSafeInteger(item.count) || item.count < 1 || !Array.isArray(item.outputs))
       return invalid('invalid series or instance count');
+    const { failure } = item;
+    if (failure !== null && (!isReason(failure) || item.outputs.length)) return invalid('invalid conversion failure');
     if (!originals && !item.outputs.length) return invalid('series has no files');
     const folder = uniqueName(item.folder);
     const outputs = item.outputs.map((entry: unknown, i: number): SessionOutput<R> => {
-      if (!fields(entry, ['stem', 'role', 'analyzed', 'sidecar', 'warnings']) ||
+      if (!fields(entry, ['stem', 'role', 'analyzed', 'sidecar', 'failure', 'warnings']) ||
         typeof entry.analyzed !== 'boolean' || typeof entry.sidecar !== 'boolean' ||
         !Array.isArray(entry.warnings) || !entry.warnings.every((w) => typeof w === 'string'))
         return invalid('invalid output');
+      if (entry.failure !== null && (!isFailure(entry.failure) || entry.analyzed)) return invalid('invalid output failure');
       if ((!images && (entry.sidecar || !entry.analyzed)) || (!analyzedFiles && entry.analyzed) ||
-        (entry.warnings.length && !(entry.analyzed && results)))
+        (entry.warnings.length && !(entry.analyzed && results) && !entry.failure))
         return invalid('output does not match the exported categories');
       // Only the first output in a series can share its own DICOM folder name.
       const stem = i === 0 && entry.stem === folder ? folder : uniqueName(entry.stem);
@@ -186,14 +209,14 @@ const parse = <R extends string>(text: string, roles: readonly R[]): SessionInde
         if (assigned.has(outputRole)) return invalid('duplicate output role');
         assigned.add(outputRole);
       }
-      return { stem, role: outputRole, analyzed: entry.analyzed, sidecar: entry.sidecar, warnings: entry.warnings };
+      return { stem, role: outputRole, analyzed: entry.analyzed, sidecar: entry.sidecar, failure: entry.failure, warnings: entry.warnings };
     });
     if (item.acquisition !== undefined && (!images || !outputs.length)) return invalid('acquisition without a NIfTI image');
-    return { folder, count: item.count, role: role(item.role), outputs,
+    return { folder, count: item.count, role: role(item.role), failure, outputs,
       ...(item.acquisition !== undefined && { acquisition: acquisition(item.acquisition) }) };
   });
   if (images && !series.some((s) => s.outputs.length)) return invalid('missing NIfTI outputs');
   if (analyzedFiles && data.overall === null && !series.some((s) => s.outputs.some((o) => o.analyzed)))
     return invalid('missing analysis outputs');
-  return { version: 1, categories: data.categories, series, overall: data.overall === null ? null : uniqueName(data.overall) };
+  return { version: SESSION_VERSION, categories: data.categories, series, overall: data.overall === null ? null : uniqueName(data.overall) };
 };

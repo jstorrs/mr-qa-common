@@ -19,10 +19,10 @@ afterEach(() => vi.unstubAllGlobals());
 
 test('Python.call requires the tuple for the chosen function', () => {
   type Call = Parameters<Python['call']>;
-  expectTypeOf<['document_json', [readonly string[]]]>().toExtend<Call>();
+  expectTypeOf<['names_json', [Map<string, Uint8Array>]]>().toExtend<Call>();
   expectTypeOf<['analyze_json', [Uint8Array, string]]>().not.toExtend<Call>();
   expectTypeOf<['names_json', [string[]]]>().not.toExtend<Call>();
-  expectTypeOf<['contract_json' | 'document_json', []]>().not.toExtend<Call>();
+  expectTypeOf<['contract_json' | 'names_json', []]>().not.toExtend<Call>();
 });
 
 test('a bridge error only rejects its own call and a result keeps the original JSON text', async () => {
@@ -30,14 +30,15 @@ test('a bridge error only rejects its own call and a result keeps the original J
   send({ type: 'ready', contract: '{}' });
   const bytes = new Uint8Array(1);
   const failed = python.call('analyze_json', [bytes, null, 'scan']);
-  const batch = python.call('document_json', [['{}']]);
+  const files = new Map([['a.json', bytes]]);
+  const names = python.call('names_json', [files]);
   await python.ready;
   expect(worker.postMessage).toHaveBeenCalledWith({ type: 'call', id: 0, fn: 'analyze_json', args: [bytes, null, 'scan'] });
-  expect(worker.postMessage).toHaveBeenLastCalledWith({ type: 'call', id: 1, fn: 'document_json', args: [['{}']] });
+  expect(worker.postMessage).toHaveBeenLastCalledWith({ type: 'call', id: 1, fn: 'names_json', args: [files] });
   send({ type: 'error', id: 0, message: 'bad call' });
   send({ type: 'result', id: 1, value: '{"value": 2.0}\n' });
   await expect(failed).rejects.toThrow('bad call');
-  await expect(batch).resolves.toBe('{"value": 2.0}\n');
+  await expect(names).resolves.toBe('{"value": 2.0}\n');
   expect(python.state.type).toBe('ready');
 });
 

@@ -19,27 +19,23 @@ export interface Shape {
   readonly role: string;
 }
 
-export type Stage = 'decode' | 'analyze' | 'render';
+export const STAGES = ['decode', 'analyze', 'render'] as const;
+export type Stage = typeof STAGES[number];
 
-/**
- * `analyze_json`'s result for a series that analyzed. `documentText` is its `record_document_json`; `resultText` its
- * `result_json`, the small verbatim string `document_json` takes back for a batch document.
- */
+/** `analyze_json`'s result for a series that analyzed. `documentText` is its `record_document_json`, verbatim. */
 export interface Report {
   readonly kind: 'report';
   readonly stem: string;
   readonly html: string;
   readonly documentText: string;
-  readonly resultText: string;
   readonly warnings: readonly string[];
 }
-/** `analyze_json`'s result for a series that failed at `stage`; `resultText` as for a report. */
+/** `analyze_json`'s result for a series that failed at `stage`. */
 export interface Failure {
   readonly kind: 'failure';
   readonly stem: string;
   readonly stage: Stage;
   readonly reason: string;
-  readonly resultText: string;
   readonly warnings: readonly string[];
 }
 export type Analysis = Report | Failure;
@@ -399,19 +395,18 @@ export const isRunning = (run: Run): boolean =>
 
 const isRecord = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
 const isStrings = (x: unknown): x is string[] => Array.isArray(x) && x.every((s) => typeof s === 'string');
-const STAGES: readonly Stage[] = ['decode', 'analyze', 'render'];
-const isStage = (x: unknown): x is Stage => STAGES.includes(x as Stage);
+const isStage = (x: unknown): x is Stage => STAGES.some((stage) => stage === x);
 
 /** Accept only an `analyze_json` report or failure for the requested image. */
 export const parseAnalysis = (text: string, expectedStem: string): Analysis => {
   const x: unknown = JSON.parse(text);
-  if (!isRecord(x) || x['stem'] !== expectedStem || !isStrings(x['warnings']) || typeof x['result_json'] !== 'string')
+  if (!isRecord(x) || x['stem'] !== expectedStem || !isStrings(x['warnings']))
     throw new Error('analyze_json returned an unexpected result');
-  const [stem, warnings, resultText] = [x['stem'], x['warnings'], x['result_json']];
+  const [stem, warnings] = [x['stem'], x['warnings']];
   if (x['kind'] === 'report' && typeof x['html'] === 'string' && typeof x['record_document_json'] === 'string')
-    return { kind: 'report', stem, html: x['html'], documentText: x['record_document_json'], resultText, warnings };
+    return { kind: 'report', stem, html: x['html'], documentText: x['record_document_json'], warnings };
   if (x['kind'] === 'failure' && isStage(x['stage']) && typeof x['reason'] === 'string')
-    return { kind: 'failure', stem, stage: x['stage'], reason: x['reason'], resultText, warnings };
+    return { kind: 'failure', stem, stage: x['stage'], reason: x['reason'], warnings };
   throw new Error('analyze_json returned an unexpected result');
 };
 

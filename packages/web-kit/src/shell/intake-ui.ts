@@ -309,8 +309,7 @@ export const mountIntake = <R extends string, V extends SeriesView, S extends Re
         const roles = options.format.roles.length > 0;
         const note = session.index
           ? `Opened saved session.${roles ? ' Review the saved assignments before processing.' : ''}`
-          : roles ? 'Opened an older export without an index. Check assignments and warnings against the original reports.'
-          : 'Opened an export without an index. Check warnings against the original reports.';
+          : 'Opened saved reports. This export has no scan images.';
         log(note);
         outcome.notify(note, 'ok');
       }
