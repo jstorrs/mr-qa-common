@@ -1,0 +1,44 @@
+# web-kit
+
+The parts of the offline web page that every MR QA project needs: opening
+DICOM and NIfTI files, folders and ZIPs, converting them with dcm2niix, running
+the project's Python in Pyodide, following a run, exporting it and reopening the
+export. It holds no scan roles, acceptance criteria or metrics. Those stay in
+the project.
+
+The package ships TypeScript source. The project's own Vite build compiles it,
+so its two workers end up in the project's single HTML file.
+
+## Install
+
+```console
+$ npm install https://github.com/jstorrs/mr-qa-common/releases/download/web-kit-0.1.0/mr-qa-web-kit-0.1.0.tgz
+```
+
+The project lists the peer dependencies itself, at the versions given here.
+
+## Layout
+
+- `core/` is pure: no DOM, files or workers.
+- `shell/` reads files, starts the workers and draws the page's shared controls.
+
+Modules are imported one by one:
+
+```ts
+import { startRun } from '@mr-qa/web-kit/core/run';
+import { mountIntake } from '@mr-qa/web-kit/shell/intake-ui';
+```
+
+Add `/// <reference types="@mr-qa/web-kit/ambient" />` for the build constants and
+the dcm2niix glue. The project's Vite config defines `__DCM2NIIX_VERSION__` and
+its app version.
+
+## What a project supplies
+
+- `Shape`: the type of its preflight `facts`, and its `role` names, or `never`
+  for a project without roles.
+- `SessionFormat`: the name of the session index in an exported ZIP and the
+  roles it may hold.
+- A Pyodide worker that calls `serveBridge` with the project's Python module.
+- A `SeriesView`: the table of series, and which of them may be selected.
+- How to read its saved records and write its report index.

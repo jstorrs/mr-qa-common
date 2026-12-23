@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Local NIfTI viewer</title>
+    <style>
+      body {
+        font: 1rem system-ui;
+        max-width: 90rem;
+        margin: auto;
+        padding: 1rem;
+      }
+      #viewer {
+        height: 80vh;
+        margin-top: 1rem;
+      }
+    </style>
+  </head>
+  <body>
+    <label>Local NIfTI image <input type="file" accept=".nii,.nii.gz" /></label>
+    <label><input type="checkbox" /> Open in a dialog</label>
+    <div id="viewer"></div>
+    <script type="module">
+      import { mountViewer, openViewer } from './dist/index.js';
+
+      const container = document.querySelector('#viewer');
+      const modal = document.querySelector('[type=checkbox]');
+      let current;
+      document.querySelector('[type=file]').onchange = (event) => {
+        const file = event.target.files[0];
+        if (!file) return;
+        event.target.value = '';
+        current?.destroy();
+        current = modal.checked ? openViewer(file) : mountViewer(container, file);
+      };
+    </script>
+  </body>
+</html>

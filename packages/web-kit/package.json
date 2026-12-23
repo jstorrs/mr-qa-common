@@ -1,0 +1,38 @@
+{
+  "name": "@mr-qa/web-kit",
+  "version": "0.1.0",
+  "description": "The offline browser page shared by the MR QA projects: DICOM and NIfTI intake, conversion, runs, saved sessions and the Pyodide worker",
+  "type": "module",
+  "license": "MIT",
+  "files": [
+    "src"
+  ],
+  "exports": {
+    "./ambient": "./src/types/ambient.d.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "check": "tsc --noEmit && tsc --noEmit -p test",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "@niivue/dcm2niix": "1.3.20260724",
+    "@qa-shell/nifti-viewer": "0.1.0",
+    "client-zip": "2.5.1",
+    "dicom-parser": "1.8.21",
+    "fflate": "0.8.3",
+    "pyodide": "314.0.7"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.5",
+    "typescript": "7.0.2",
+    "vite": "8.3.5",
+    "vitest": "5.0.5",
+    "@niivue/dcm2niix": "1.3.20260724",
+    "@qa-shell/nifti-viewer": "0.1.0",
+    "client-zip": "2.5.1",
+    "dicom-parser": "1.8.21",
+    "fflate": "0.8.3",
+    "pyodide": "314.0.7"
+  }
+}
