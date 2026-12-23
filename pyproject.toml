@@ -1,10 +1,11 @@
 # uv workspace root for the code fmri-qa and acr-mr-qa share. It builds nothing
 # and holds the development environment and the tool configuration.
 [tool.uv.workspace]
-members = ["packages/mr-qa-report-kit"]
+members = ["packages/mr-qa-report-kit", "packages/mr-qa-scan-kit"]
 
 [dependency-groups]
 dev = [
+    "hypothesis>=6.100",
     "mypy>=1.18",
     "pyright>=1.1.390",
     "pytest>=8.0",
@@ -21,22 +22,31 @@ select = [
     "BLE", "PERF", "PLE", "PLC", "PLW", "PTH", "G", "A", "T20", "RUF", "D",
 ]
 
+ignore = [
+    "PLC0415",  # allow function-local imports
+]
+
 [tool.ruff.lint.pydocstyle]
 convention = "numpy"
 
 [tool.ruff.lint.per-file-ignores]
 "**/tests/**" = ["S101", "D"]
+# Stubs mirror external signatures verbatim, such as the dcm2niix wrapper's `bin`.
+"stubs/**" = ["A001", "D"]
 
 [tool.mypy]
 python_version = "3.13"
 strict = true
-files = ["packages/mr-qa-report-kit/src"]
+files = ["packages/mr-qa-report-kit/src", "packages/mr-qa-scan-kit/src"]
+# Partial stubs that fix the return types nibabel ships imprecisely.
+mypy_path = "stubs"
 
 [tool.pyright]
-include = ["packages/mr-qa-report-kit/src"]
+include = ["packages/mr-qa-report-kit/src", "packages/mr-qa-scan-kit/src"]
+stubPath = "stubs"
 pythonVersion = "3.13"
 typeCheckingMode = "standard"
 
 [tool.pytest.ini_options]
-testpaths = ["packages/mr-qa-report-kit/tests"]
+testpaths = ["packages/mr-qa-report-kit/tests", "packages/mr-qa-scan-kit/tests"]
 addopts = "--tb=short --import-mode=importlib"

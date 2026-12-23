@@ -5,6 +5,7 @@ Code shared by [fmri-qa](https://github.com/jstorrs/fmri-qa) and acr-mr-qa.
 | Package | What it holds |
 | --- | --- |
 | [mr-qa-report-kit](packages/mr-qa-report-kit/) | The HTML reports' stylesheet, print layouts, inspector review and markup builders |
+| [mr-qa-scan-kit](packages/mr-qa-scan-kit/) | DICOM import with dcm2niix, NIfTI decoding, atomic file writes and the shared error classes |
 | [@mr-qa/web-kit](packages/web-kit/) | The offline web page's shared TypeScript: DICOM and NIfTI intake, conversion, runs, saved sessions and the Pyodide worker |
 | [@qa-shell/nifti-viewer](packages/nifti-viewer/) | The NIfTI image viewer |
 

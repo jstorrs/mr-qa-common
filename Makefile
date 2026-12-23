@@ -1,6 +1,6 @@
 .PHONY: sync check web-check fix
 sync:
-	uv sync --all-packages
+	uv sync --all-packages --all-extras
 check:
 	uv run ruff format --check .
 	uv run ruff check .
@@ -8,6 +8,7 @@ check:
 	uv run pyright
 	uv run pytest
 	cmp LICENSE packages/mr-qa-report-kit/LICENSE
+	cmp LICENSE packages/mr-qa-scan-kit/LICENSE
 web-check:
 	npm run build
 	npm run check

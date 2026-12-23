@@ -17,7 +17,7 @@ jobs:
           version: "0.9.8"
           enable-cache: true
       - run: uv python install
-      - run: uv sync --all-packages --locked
+      - run: uv sync --all-packages --all-extras --locked
       - run: make check
 
   web:
@@ -66,6 +66,8 @@ jobs:
           npm_version() { node -p "require('./packages/$1/package.json').version"; }
           release "mr-qa-report-kit-$(uv version --package mr-qa-report-kit --short)" \
             uv build --wheel --package mr-qa-report-kit -o dist
+          release "mr-qa-scan-kit-$(uv version --package mr-qa-scan-kit --short)" \
+            uv build --wheel --package mr-qa-scan-kit -o dist
           release "nifti-viewer-$(npm_version nifti-viewer)" \
             npm pack --workspace @qa-shell/nifti-viewer --pack-destination dist
           release "web-kit-$(npm_version web-kit)" \
