@@ -20,9 +20,20 @@ jobs:
       - run: uv sync --all-packages --locked
       - run: make check
 
-  # Publish the wheel once per version. A version already released is left alone.
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: make web-check
+
+  # Publish each package once per version. A version already released is left alone.
   release:
-    needs: check
+    needs: [check, web]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
@@ -32,15 +43,30 @@ jobs:
       - uses: astral-sh/setup-uv@v10.3.3
         with:
           version: "0.9.8"
-      - name: Release a new version
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Release new versions
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          version=$(uv version --package mr-qa-report-kit --short)
-          tag="mr-qa-report-kit-$version"
-          if gh release view "$tag" > /dev/null 2>&1; then
-            echo "$tag is already released"
-            exit 0
-          fi
-          uv build --wheel --package mr-qa-report-kit -o dist
-          gh release create "$tag" dist/*.whl --target "$GITHUB_SHA" --title "$tag" --generate-notes
+          release() {
+            tag=$1
+            shift
+            if gh release view "$tag" > /dev/null 2>&1; then
+              echo "$tag is already released"
+              return 0
+            fi
+            rm -rf dist && mkdir dist
+            "$@"
+            gh release create "$tag" dist/* --target "$GITHUB_SHA" --title "$tag" --generate-notes
+          }
+          npm_version() { node -p "require('./packages/$1/package.json').version"; }
+          release "mr-qa-report-kit-$(uv version --package mr-qa-report-kit --short)" \
+            uv build --wheel --package mr-qa-report-kit -o dist
+          release "nifti-viewer-$(npm_version nifti-viewer)" \
+            npm pack --workspace @qa-shell/nifti-viewer --pack-destination dist
+          release "web-kit-$(npm_version web-kit)" \
+            npm pack --workspace @mr-qa/web-kit --pack-destination dist

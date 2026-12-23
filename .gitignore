@@ -1,5 +1,7 @@
+*.egg-info/
+.*_cache/
 .venv/
 __pycache__/
-*.egg-info/
+artifacts/
 dist/
-.*_cache/
+node_modules/

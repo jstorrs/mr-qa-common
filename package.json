@@ -1,0 +1,17 @@
+{
+  "name": "mr-qa-common",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "workspaces": [
+    "packages/web-kit",
+    "packages/nifti-viewer"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace @qa-shell/nifti-viewer",
+    "check": "npm run check --workspace @mr-qa/web-kit",
+    "test": "npm test --workspace @qa-shell/nifti-viewer && npm test --workspace @mr-qa/web-kit"
+  }
+}
