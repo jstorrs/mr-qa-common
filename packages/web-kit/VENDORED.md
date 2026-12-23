@@ -1,6 +1,6 @@
 # Vendored from dicom-util
 
-Files copied from the sibling app `/home/claude/dicom-util` (copied, not a dependency) at
+Files copied from the sibling app dicom-util (copied, not a dependency) at
 commit `fe0d59eef4122fa2ceae0e426ed6321db357adb1`. They came here through fmri-qa and acr-mr-qa. They are kept as close to verbatim as possible so a later sync is a diff. Every deviation is in the last
 column; "none" means byte-identical. To check: `diff` each file against the same path in dicom-util.
 
