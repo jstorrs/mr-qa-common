@@ -10,6 +10,7 @@ own analyses.
 | `convert.flags`, `convert.naming`, `convert.filing` | The dcm2niix flags and file names an import uses, with no files or processes, so a browser page can follow them | |
 | `nifti` | Decodes NIfTI bytes | `[nifti]` |
 | `page.naming`, `page.series`, `page.bridge` | What a browser page's Python worker calls: file names from bytes, one series run with its failure as a value, and strict JSON out | |
+| `page.inspection` | What a page needs to look at an analyzed series: the last analyses kept, and images as base64 | `[nifti]`, for NumPy |
 | `documents` | Strict JSON text, the same from a command and a page | |
 | `versions` | The installed version of a distribution | |
 | `sidecar`, `fields`, `paths` | Parses a BIDS sidecar, reads its fields as the types they should have, and finds the one beside a NIfTI | |

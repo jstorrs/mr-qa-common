@@ -54,7 +54,8 @@ export default webConfig(import.meta.dirname);
 
 `shell/theme.css` holds the colours, fonts and controls every page shares, dark
 and light by the computer's setting. `shell/qa-page.css` adds the opening screen
-and `shell/simulator.css` the simulator. The fonts are IBM Plex, embedded, so a
+`shell/simulator.css` the simulator, and `shell/views.css` the views of the
+results. The fonts are IBM Plex, embedded, so a
 page's Content-Security-Policy needs `font-src data:`.
 
 - `shell/views`: the header's views (`#app-views`), one shown at a time.
@@ -62,6 +63,9 @@ page's Content-Security-Policy needs `font-src data:`.
   against its limits. Status is never shown by colour alone.
 - `shell/ui/image-panel` and `shell/ui/slice-strip`: a slice with what was
   measured drawn on it, and the thumbnails that choose a slice.
+- `shell/inspections`: asks Python for each finished report's images once
+  (`inspect_json`), which `core/images` decodes.
+- `shell/ui/reports`: the Report view, which shows, saves and prints the pages.
 
 ## Simulating a scan in the page
 
