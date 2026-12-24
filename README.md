@@ -27,4 +27,5 @@ The npm packages need Node 22.12 or later.
 Raise `version` in the package's `pyproject.toml` or `package.json` and merge to
 `main`. CI then publishes the wheel or npm tarball as a GitHub release named
 `<package>-<version>`, such as `web-kit-0.1.0`. Each project pins that file by
-URL, so a change here reaches a project only when its pin moves.
+URL, so a change here reaches a project only when its pin moves. In the project,
+`python -m mrqa_web_build pins` checks that no pin was missed.
