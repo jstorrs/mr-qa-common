@@ -12,7 +12,7 @@ so its two workers end up in the project's single HTML file.
 ## Install
 
 ```console
-$ npm install https://github.com/jstorrs/mr-qa-common/releases/download/web-kit-0.3.0/mr-qa-web-kit-0.3.0.tgz
+$ npm install https://github.com/jstorrs/mr-qa-common/releases/download/web-kit-0.4.0/mr-qa-web-kit-0.4.0.tgz
 ```
 
 The project lists the peer dependencies itself, at the versions given here.
@@ -50,7 +50,20 @@ export default webConfig(import.meta.dirname);
 `vite build` makes the first page, `vite build --mode <name>` another, and
 `mr-qa-size-check` fails when a page is over its budget.
 
-## What a project supplies
+## Scan generator pages
+
+A page that makes synthetic scans with the project's own Python is built from
+`core/generator` and `shell/generator-*`: the form with its presets, the worker,
+the download, and loading saved settings back. `shell/slice-viewer` shows the
+images. The project supplies:
+
+- a Python module with `generate`, which `shell/generator-worker` describes, and
+  the form's defaults, limits and presets as JSON;
+- the fields, as `FieldGroup`s;
+- the page's HTML, with the ids `shell/generator-page` lists. Import
+  `@mr-qa/web-kit/shell/generator.css` for its style.
+
+## What a QA page supplies
 
 - `Shape`: the type of its preflight `facts`, and its `role` names, or `never`
   for a project without roles.
