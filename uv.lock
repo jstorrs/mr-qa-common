@@ -322,7 +322,7 @@ provides-extras = ["nifti", "convert"]
 
 [[package]]
 name = "mr-qa-web-build"
-version = "0.2.0"
+version = "0.3.0"
 source = { editable = "packages/mr-qa-web-build" }
 dependencies = [
     { name = "packaging" },

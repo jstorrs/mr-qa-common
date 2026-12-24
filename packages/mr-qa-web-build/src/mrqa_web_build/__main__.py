@@ -6,6 +6,7 @@ from pathlib import Path
 
 from .links import check_links
 from .notices import check_notices, check_pins, write_notices
+from .pins import check_shared_pins
 from .project import read_project
 from .site import assemble
 from .vendor import fetch_locked_wheel, vendor
@@ -31,6 +32,9 @@ def _parser() -> argparse.ArgumentParser:
         action="store_true",
         help="fail if the committed file does not name the versions web/package.json "
         "pins; needs neither web/vendor nor the npm install",
+    )
+    commands.add_parser(
+        "pins", help="check that every pin of a shared package names the same release"
     )
     fetch = commands.add_parser(
         "fetch", help="download wheels pinned in uv.lock, checking their hashes"
@@ -62,6 +66,8 @@ def main(argv: Sequence[str] | None = None) -> None:
             check_pins(read_project(root))
         case "notices":
             write_notices(read_project(root))
+        case "pins":
+            check_shared_pins(root)
         case "fetch":
             args.out.mkdir(parents=True, exist_ok=True)
             for name in args.names:
