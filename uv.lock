@@ -300,12 +300,15 @@ source = { editable = "packages/mr-qa-report-kit" }
 
 [[package]]
 name = "mr-qa-scan-kit"
-version = "0.4.0"
+version = "0.5.0"
 source = { editable = "packages/mr-qa-scan-kit" }
 
 [package.optional-dependencies]
 convert = [
     { name = "dcm2niix", marker = "sys_platform != 'emscripten'" },
+]
+marks = [
+    { name = "numpy" },
 ]
 nifti = [
     { name = "nibabel" },
@@ -316,9 +319,10 @@ nifti = [
 requires-dist = [
     { name = "dcm2niix", marker = "sys_platform != 'emscripten' and extra == 'convert'", specifier = ">=1.0.20250506" },
     { name = "nibabel", marker = "extra == 'nifti'", specifier = ">=5.3.2" },
+    { name = "numpy", marker = "extra == 'marks'", specifier = ">=2.3.4" },
     { name = "numpy", marker = "extra == 'nifti'", specifier = ">=2.3.4" },
 ]
-provides-extras = ["nifti", "convert"]
+provides-extras = ["nifti", "marks", "convert"]
 
 [[package]]
 name = "mr-qa-web-build"
