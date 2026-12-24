@@ -1,9 +1,11 @@
 """The mark burned into every simulated image, so it cannot pass for a scan.
 
-A simulated image carries a checkerboard frame, two cells thick, along its
-border and an AprilTag (family 36h11) inside each corner. Nothing in MRI looks
-like either, the phantom does not reach them, and a tag cannot turn up by
-chance. Cells are 1 pixel in a 64 x 64 image and 2 in a 256 x 256 one.
+A simulated image carries an AprilTag (family 36h11) in its top left and its
+bottom right corner. Nothing in MRI looks like one, the phantom does not reach
+them, and a tag cannot turn up by chance. Cells are 1 pixel in a 64 x 64 image
+and 2 in a 256 x 256 one, and a tag is 10 cells wide. The rest of the image is
+left alone: the other two corners can be sampled for noise, and most of the
+edges for ghosts.
 
 `burn_in` draws the mark, and `find_marks` finds it from the pixels alone. What
 it returns has the mask of the good data, so an analysis can leave the mark out:
@@ -17,8 +19,9 @@ if marks is not None:
 
 The tags are found one by one, wherever they are, so a mark survives rescaled
 intensities, noise, flips, quarter turns, enlargement by a whole number, and
-cropping that leaves a tag. Someone who paints over all four tags removes it:
-this makes misuse deliberate, not impossible. Needs NumPy, the `marks` extra.
+cropping that leaves a tag or takes only its white ring. Someone who paints
+over or cuts off the tags removes it: this makes misuse deliberate, not
+impossible. Needs NumPy, the `marks` extra.
 """
 
 from dataclasses import dataclass
@@ -31,19 +34,20 @@ __all__ = ["Marks", "Tag", "burn_in", "find_marks", "mark_layout"]
 type BoolArray = npt.NDArray[np.bool_]
 type FloatArray = npt.NDArray[np.float64]
 
-#: The last four tags of the AprilTag family 36h11 by id, one to a corner: top
-#: left, top right, bottom left and bottom right. One text per row of data
-#: cells; 1 is white. Any AprilTag reader can read them from an enlarged image.
+#: The last four tags of the AprilTag family 36h11 by id. One text per row of
+#: data cells; 1 is white. Any AprilTag reader can read them from an enlarged
+#: image. All four are looked for, whichever are drawn.
 _CODES: dict[int, tuple[str, ...]] = {
     583: ("010100", "010010", "001101", "011110", "001011", "001100"),
     584: ("011101", "000100", "000001", "111100", "010011", "111110"),
     585: ("110111", "110001", "011000", "001001", "101000", "100100"),
     586: ("110011", "101101", "001001", "111101", "110000", "010111"),
 }
+#: The tags that are drawn, and the corner each is in, as (at the bottom, at the
+#: right). Two opposite corners leave the other two clean on any orientation.
+_CORNERS: dict[int, tuple[bool, bool]] = {583: (False, False), 586: (True, True)}
 # A tag is 6 x 6 data cells in a black ring in a white ring, each a cell wide.
 _DATA, _BLACK, _TAG = 6, 8, 10
-#: The frame's thickness, in cells.
-_FRAME = 2
 #: The image size, in pixels, that a cell grows by one pixel for.
 _PIXELS_PER_CELL = 128
 #: The largest cells looked for, in pixels: a 256 x 256 image enlarged 4 times.
@@ -63,7 +67,10 @@ def _bits(code: tuple[str, ...]) -> BoolArray:
 
 @dataclass(frozen=True, slots=True)
 class Tag:
-    """One tag found in an image: its id, first row and column, and cell size."""
+    """One tag found in an image: its id, first row and column, and cell size.
+
+    The row and column are negative where the image was cropped into the tag.
+    """
 
     id: int
     row: int
@@ -102,22 +109,15 @@ def mark_layout(shape: tuple[int, int]) -> tuple[BoolArray, BoolArray]:
         If the image is too small to hold a tag in each corner.
     """
     cell = _cell(shape)
-    margin, size = _FRAME * cell, _TAG * cell
-    if min(shape) < 2 * (margin + size):
+    size = _TAG * cell
+    if min(shape) < 2 * size:
         raise ValueError(f"an image of {shape} is too small to mark as simulated")
-    rows, columns = shape
-    checks = np.add.outer(np.arange(rows) // cell, np.arange(columns) // cell) % 2 == 0
-    mask = np.ones(shape, dtype=bool)
-    mask[margin:-margin, margin:-margin] = False
-    white = mask & checks
-    corners = [
-        (row, column)
-        for row in (margin, rows - margin - size)
-        for column in (margin, columns - margin - size)
-    ]
-    for (row, column), code in zip(corners, _CODES.values(), strict=True):
-        tag = np.pad(np.pad(_bits(code), 1), 1, constant_values=True)
+    mask, white = np.zeros(shape, dtype=bool), np.zeros(shape, dtype=bool)
+    for number, (bottom, right) in _CORNERS.items():
+        row = shape[0] - size if bottom else 0
+        column = shape[1] - size if right else 0
         box = slice(row, row + size), slice(column, column + size)
+        tag = np.pad(np.pad(_bits(_CODES[number]), 1), 1, constant_values=True)
         mask[box] = True
         white[box] = np.kron(tag, np.ones((cell, cell), dtype=bool))
     return mask, white
@@ -158,8 +158,8 @@ def find_marks(images: npt.NDArray[np.generic]) -> Marks | None:
     Returns
     -------
     Marks or None
-        The tags that were found, and the mask of them and the frame. None says
-        that no tag was found, which does not prove that a scan is real.
+        The tags that were found, and the mask of them. None says that no tag
+        was found, which does not prove that a scan is real.
     """
     image = np.asarray(images, dtype=np.float64)
     if image.ndim > 2:
@@ -174,29 +174,27 @@ def find_marks(images: npt.NDArray[np.generic]) -> Marks | None:
         return None
     mask = np.zeros(image.shape, dtype=bool)
     for tag in tags:
-        mask[tag.row : tag.row + tag.size, tag.column : tag.column + tag.size] = True
-        # The frame runs along the two edges that the tag is in the corner of.
-        for axis, start in ((0, tag.row), (1, tag.column)):
-            lines = np.moveaxis(mask, axis, 0)
-            if start + tag.size / 2 < len(lines) / 2:
-                lines[:start] = True
-            else:
-                lines[start + tag.size :] = True
+        rows, columns = (
+            slice(max(start, 0), start + tag.size) for start in (tag.row, tag.column)
+        )
+        mask[rows, columns] = True
     return Marks(tags, mask)
 
 
 def _tags(image: FloatArray) -> list[Tag]:
     """Return the tags in `image`, of any cell size, from the top left."""
-    sums, squares = _integral(image), _integral(image**2)
+    level = np.percentile(image, _WHITE_PERCENTILE)
     candidates: list[tuple[float, Tag]] = []
     for cell in range(1, min(_LARGEST_CELL, min(image.shape) // _TAG) + 1):
-        match, middle = _rings(sums, squares, cell)
+        # A white border stands in for a ring that was cropped off.
+        padded = np.pad(image, cell, constant_values=level)
+        match, middle = _rings(_integral(padded), _integral(padded**2), cell)
         for row, column in np.argwhere(match > _LEAST_CORRELATION):
-            box = image[row : row + _TAG * cell, column : column + _TAG * cell]
+            box = padded[row : row + _TAG * cell, column : column + _TAG * cell]
             cells = box.reshape(_TAG, cell, _TAG, cell).mean(axis=(1, 3))
             number = _read(cells[2:-2, 2:-2] > middle[row, column])
             if number is not None:
-                tag = Tag(number, int(row), int(column), cell)
+                tag = Tag(number, int(row) - cell, int(column) - cell, cell)
                 candidates.append((float(match[row, column]), tag))
     # Large cells also match a pixel or so off, so the best of those that
     # overlap is the tag.
