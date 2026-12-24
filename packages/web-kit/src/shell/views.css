@@ -1,0 +1,65 @@
+/* The views of a QA page's results, after `qa-page.css` and `simulator.css`: what is open and what it says (`#activity`),
+   Inspect, Report and Known answers. A page adds its own views after it. */
+main { flex: 1; display: flex; flex-direction: column; }
+#activity { padding: 0 24px; }
+#activity:has(#progress:not([hidden]), #outcome:not(:empty)) { padding-block: 12px; border-bottom: 1px solid var(--line); }
+/* What a step finished is said on the opening view, and a problem on every view. */
+#workflow:has(> #open[hidden]) #outcome:not([data-kind="error"]) { display: none; }
+.tree [data-action="view-nifti"] { min-height: 32px; padding: 0 10px; font-size: 13px; }
+#log { padding: 8px 24px; }
+#run-row { justify-content: flex-end; }
+body[data-state="empty"] :is(#run-row, #tree-host, #counts), body:not([data-state="empty"]) #simulate-panel { display: none; }
+.tight { gap: 6px; }
+.problem { color: var(--fail); }
+.waiting { padding: 24px; color: var(--mute); }
+
+/* An image and what was measured on it */
+.figure { display: flex; justify-content: center; background: #000; }
+.figure .image-panel { width: 100%; }
+.stage { display: flex; align-items: center; justify-content: center; background: #000; padding: 16px; }
+.stage .figure { width: 100%; }
+.stage .waiting { color: #c4cdd3; }
+
+/* Inspect */
+.inspect { flex: 1; display: grid; grid-template-columns: 220px minmax(0, 1fr) 340px; align-items: stretch; }
+.inspect > section:not(.centre) { background: var(--panel); }
+.inspect .side { padding: 12px; }
+.rail { margin: 0 0 12px; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.rail button { width: 100%; display: flex; align-items: center; gap: 10px; padding: 8px; text-align: left; line-height: 1.35; }
+.rail canvas { width: 44px; height: 44px; flex: none; background: #000; }
+.rail .name { flex: 1; min-width: 0; font-size: 13px; overflow-wrap: anywhere; }
+.rail small { display: block; font-size: 12px; }
+.inspect button[aria-pressed="true"] { background: var(--raise); }
+.centre .stage { min-height: 360px; }
+.centre .image-panel { max-width: 68vh; }
+.centre .figure { container-type: inline-size; }
+.caption { display: flex; flex-direction: column; gap: 8px; padding: 14px 20px; }
+.centre .strip { padding: 0 20px 20px; }
+.tests button { width: 100%; display: flex; flex-direction: column; gap: 9px; padding: 12px 16px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; text-align: left; font-size: 13px; }
+.tests .row { flex-wrap: nowrap; }
+.tests .value { display: grid; grid-template-columns: 112px 1fr; gap: 12px; align-items: center; }
+.tests .value .mono { font-size: 18px; white-space: nowrap; }
+.tests .value small { font-size: 12px; }
+
+/* Report */
+#report { flex: 1; display: flex; flex-direction: column; }
+#report .bar { padding: 12px 20px; }
+#report .bar [aria-pressed="true"] { background: var(--raise); }
+#preview { flex: 1; width: 100%; min-height: 78vh; border: 0; background: #e9edf0; }
+#print-frame { position: fixed; width: 0; height: 0; border: 0; visibility: hidden; }
+
+/* Simulate */
+#simulator { flex: 1; display: flex; }
+#simulator > .simulator { flex: 1; }
+.known :is(td, th) { padding-right: 16px; }
+.known thead th { font-size: 13px; color: var(--mute); }
+.known thead th:not(:first-child) { text-align: right; }
+.known td .status { justify-content: flex-end; }
+
+@media (max-width: 1150px) {
+  .inspect { grid-template-columns: minmax(0, 1fr) 320px; }
+  .inspect .side { grid-column: 1 / -1; }
+  .rail { flex-direction: row; overflow-x: auto; }
+  .rail li { flex: 0 0 200px; }
+}
+@media (max-width: 760px) { .inspect { grid-template-columns: minmax(0, 1fr); } }

@@ -39,7 +39,7 @@ button:hover:not(:disabled) { background: var(--raise); }
 button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
 button.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 88%, var(--ink)); }
 button.plain { border-color: transparent; }
-button.link { min-height: 0; padding: 0; border: 0; color: var(--accent); text-decoration: underline; }
+button.link { min-height: 0; padding: 0; border: 0; color: var(--accent); text-align: left; text-decoration: underline; }
 button.small { min-height: 32px; padding: 0 10px; font-size: 13px; }
 button:disabled, button[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
 select, input:not([type=checkbox], [type=radio], [type=file]), textarea { min-height: 40px; padding: 0 10px; border: 1px solid var(--edge); border-radius: 4px; background: var(--bg); min-width: 0; }

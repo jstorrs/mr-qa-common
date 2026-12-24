@@ -1,6 +1,6 @@
 [project]
 name = "mr-qa-scan-kit"
-version = "0.3.0"
+version = "0.4.0"
 description = "DICOM import, NIfTI decoding and file handling shared by fmri-qa and acr-mr-qa"
 readme = "README.md"
 requires-python = ">=3.13"
