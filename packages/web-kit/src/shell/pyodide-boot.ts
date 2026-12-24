@@ -1,7 +1,7 @@
 /// <reference lib="webworker" />
 /**
  * Starts Pyodide inside a classic worker from the assets a page embeds. `serveBridge` (pyodide-worker.ts) builds on it for
- * the QA pages. acr-mr-qa's scan generator calls it directly. See the projects' web/README.md, "Boot path".
+ * the QA pages. See the projects' web/README.md, "Boot path".
  */
 import './classic-worker-probe'; // first: before Pyodide's module body probes the worker type
 import { loadPyodide, type PyodideAPI } from 'pyodide';

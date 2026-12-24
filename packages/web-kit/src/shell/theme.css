@@ -1,0 +1,94 @@
+/* The look every MR QA page shares: colours, fonts, controls, the header with its views, and status marks. Dark and
+   light follow the computer's setting. Status is never shown by colour alone: see `ui/status.ts`. */
+@font-face { font-family: 'IBM Plex Sans'; font-weight: 100 700; src: url('./fonts/ibm-plex-sans-latin-wght-normal.woff2') format('woff2'); }
+@font-face { font-family: 'IBM Plex Mono'; font-weight: 400; src: url('./fonts/ibm-plex-mono-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'IBM Plex Mono'; font-weight: 500; src: url('./fonts/ibm-plex-mono-latin-500-normal.woff2') format('woff2'); }
+:root {
+  --bg: #f3f5f7; --panel: #fff; --raise: #dde8ee; --line: #d3dadf; --edge: #7f8e98;
+  --ink: #12191e; --mute: #51606a; --accent: #0b6787; --on-accent: #fff;
+  --fail: #b92a1c; --marginal: #8a5200; --fail-bg: #b92a1c; --fail-ink: #fff; --marginal-bg: #ffdda0; --marginal-ink: #3a2400;
+  --cell: #e9eef2; --track: #e1e6ea; --zone: #bccad4; --zone-best: #8fa6b5;
+  --sans: 'IBM Plex Sans', system-ui, sans-serif; --mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111518; --panel: #171c20; --raise: #263038; --line: #2a3238; --edge: #5b6973;
+    --ink: #e6ebee; --mute: #9daab3; --accent: #5cc8e8; --on-accent: #0b1418;
+    --fail: #ff7a66; --marginal: #f2b84b; --fail-bg: #a8322a; --fail-ink: #fff; --marginal-bg: #5a410f; --marginal-ink: #ffe2a6;
+    --cell: #222a30; --track: #2a3036; --zone: #4a555e; --zone-best: #6f7e89;
+  }
+}
+*, ::before, ::after { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; background: var(--bg); color: var(--ink); font: 14px/1.5 var(--sans); }
+h1, h2, h3, p, figure { margin: 0; }
+h1 { font-size: 15px; line-height: 1.3; font-weight: 600; }
+h2 { font-size: 20px; line-height: 1.3; font-weight: 600; }
+h3 { font-size: 16px; line-height: 1.4; font-weight: 600; }
+[hidden] { display: none !important; }
+small { font-size: 13px; }
+small, .muted { color: var(--mute); }
+.block { display: block; }
+.mono { font-family: var(--mono); }
+.spacer { flex: 1; }
+/* Read by screen readers only. */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+button, select, input, textarea { font: inherit; color: var(--ink); accent-color: var(--accent); }
+button { min-height: 44px; padding: 0 16px; border: 1px solid var(--edge); border-radius: 4px; background: none; cursor: pointer; }
+button:hover:not(:disabled) { background: var(--raise); }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+button.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 88%, var(--ink)); }
+button.plain { border-color: transparent; }
+button.link { min-height: 0; padding: 0; border: 0; color: var(--accent); text-decoration: underline; }
+button.small { min-height: 32px; padding: 0 10px; font-size: 13px; }
+button:disabled, button[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
+select, input:not([type=checkbox], [type=radio], [type=file]), textarea { min-height: 40px; padding: 0 10px; border: 1px solid var(--edge); border-radius: 4px; background: var(--bg); min-width: 0; }
+textarea { width: 100%; padding: 10px 12px; }
+input[type=checkbox] { width: 20px; height: 20px; margin: 0; vertical-align: middle; }
+:is(input, select, textarea):disabled { opacity: .5; }
+input:user-invalid { border-color: var(--fail); outline: 1px solid var(--fail); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+progress { width: 100%; accent-color: var(--accent); }
+summary { cursor: pointer; }
+pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--mute); font-size: 12px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.stack { display: flex; flex-direction: column; gap: 16px; }
+.panel { background: var(--panel); border-radius: 6px; padding: 24px; }
+
+/* The header: what is open, the views, and the result. */
+#app-header { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; padding: 6px 20px; background: var(--panel); border-bottom: 1px solid var(--line); }
+#app-context { font-size: 12px; color: var(--mute); }
+#app-views { display: flex; flex-wrap: wrap; }
+#app-views button { border: 0; border-radius: 0; font-weight: 500; color: var(--mute); }
+#app-views button[aria-current] { color: var(--ink); box-shadow: inset 0 -2px 0 var(--accent); }
+.page { width: 100%; max-width: 1180px; margin: 0 auto; padding: 32px 24px; }
+footer { margin-top: auto; padding: 16px 24px; color: var(--mute); font-size: 13px; }
+footer a { color: inherit; }
+#about pre { max-height: 50vh; overflow: auto; }
+
+/* A verdict: a mark and, where there is room, its word. */
+.status { display: inline-flex; align-items: center; gap: 8px; color: var(--mute); }
+.status[data-status="fail"] { color: var(--fail); font-weight: 600; }
+.status[data-status="marginal"] { color: var(--marginal); font-weight: 600; }
+.status svg { flex: none; }
+.simulated { padding: 4px 10px; border: 1px dashed var(--edge); border-radius: 4px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+
+/* A reading against its limits. */
+.range { position: relative; height: 8px; border-radius: 2px; background: var(--track); }
+.range span { position: absolute; top: 0; bottom: 0; background: var(--zone-best); }
+.range .zone { background: var(--zone); }
+.range .mark { width: 4px; margin-left: -2px; top: -4px; bottom: -4px; border-radius: 1px; background: var(--ink); }
+.range[data-status="fail"] .mark { background: var(--fail); }
+.range[data-status="marginal"] .mark { background: var(--marginal); }
+
+/* An image with what was measured drawn on it, and the strip that chooses a slice. */
+.image-panel { position: relative; background: #000; }
+.image-panel canvas, .image-panel svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.image-panel canvas { image-rendering: auto; }
+.image-panel text { font-weight: 600; }
+.strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); gap: 6px; }
+.strip button { min-height: 0; padding: 0 0 6px; border: 0; border-radius: 0; font-size: 12px; line-height: 1.6; color: var(--mute); }
+.strip button[aria-pressed="true"] { color: var(--ink); box-shadow: inset 0 -3px 0 var(--accent); }
+.strip canvas { display: block; width: 100%; aspect-ratio: 1; background: #000; }
+@media (max-width: 600px) { .page { padding: 16px 12px; } .panel { padding: 16px; } #app-header { padding: 6px 12px; } }
+@media print { #app-header, footer { display: none; } }

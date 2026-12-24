@@ -1,35 +1,30 @@
 /* =========================================================================
    Shared MR QA report — base stylesheet
-   Light-grey plane, near-white bordered panels, sans masthead.
+   A white sheet with serif headings and hairline rules, on screen as on paper.
    Each project appends its own rules: tile columns, figure grids, verdicts.
    ========================================================================= */
 
+/* Always light: a report is paper, whatever the page around it looks like. */
 :root{
   color-scheme: light;
-  --plane:#f2f4f5; --surface:#fbfcfc; --surface-2:#f5f7f8;
-  --ink:#0f1417; --ink-2:#4d565c; --ink-3:#5c656b;
-  --rule:#e0e5e7; --rule-2:#c9d1d4;
-  --accent:#2a78d6;
-  --warn:#fab219; --warn-ink:#8a6206;
+  --plane:#e9edf0; --surface:#ffffff; --surface-2:#f3f5f7;
+  --ink:#12191e; --ink-2:#46545d; --ink-3:#51606a;
+  --rule:#d3dadf; --rule-2:#b4c0c8;
+  --accent:#0b6787;
+  --warn:#f2b84b; --warn-ink:#8a5200;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --serif:"IBM Plex Serif",Georgia,"Times New Roman",serif;
 }
-/* Dark tokens live in exactly this one block: nothing emits `data-theme`, and
-   there is no toggle, so the OS setting is the only switch. */
-@media (prefers-color-scheme: dark){ :root{
-  color-scheme: dark;
-  --plane:#0c0e0f; --surface:#171a1c; --surface-2:#1e2224;
-  --ink:#f4f6f7; --ink-2:#b3bcc1; --ink-3:#939da3;
-  --rule:#282d30; --rule-2:#3a4145;
-  --accent:#3987e5; --warn-ink:#fab219;
-}}
 
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{
   background:var(--plane); color:var(--ink); margin:0;
-  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-family:var(--sans);
   font-size:14px; line-height:1.5; -webkit-font-smoothing:antialiased;
 }
-.wrap{max-width:1180px; margin:0 auto; padding:28px 20px 72px; display:flex; flex-direction:column; gap:22px}
+.wrap{max-width:1100px; margin:20px auto; padding:52px clamp(20px,5vw,64px) 72px; display:flex; flex-direction:column; gap:22px;
+  background:var(--surface); box-shadow:0 2px 16px rgba(0,0,0,.14)}
 main{display:flex; flex-direction:column; gap:22px}
 #figures{display:flex; flex-direction:column; gap:22px}
 .num{font-variant-numeric:tabular-nums}
@@ -45,8 +40,8 @@ a{color:var(--accent)}
 
 /* ---- masthead ---- */
 .mast{display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:16px 24px;
-  padding-bottom:18px; border-bottom:2px solid var(--ink)}
-.mast h1{font-size:26px; font-weight:600; letter-spacing:-.02em; margin:0 0 4px; text-wrap:balance;
+  padding-bottom:18px; border-bottom:1px solid var(--ink)}
+.mast h1{font-family:var(--serif); font-size:30px; line-height:1.25; font-weight:600; margin:0 0 4px; text-wrap:balance;
   overflow-wrap:anywhere}
 .mast .sub{color:var(--ink-2); font-size:14px; margin:0; overflow-wrap:anywhere}
 .idblock{display:flex; gap:22px; flex-wrap:wrap; margin:0}
@@ -91,10 +86,11 @@ a{color:var(--accent)}
 .note.alert{border-color:var(--warn)}
 
 /* ---- panels ---- */
-.panel{background:var(--surface); border:1px solid var(--rule); border-radius:3px; padding:18px 18px 16px;
+.panel{padding:14px 0 16px;
   display:flex; flex-direction:column; gap:14px}
 .phead{display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:8px 18px}
-.phead h2, .phead h3{font-size:15px; font-weight:600; margin:0; letter-spacing:-.01em}
+.phead h2, .phead h3{font-family:var(--serif); font-size:20px; font-weight:600; margin:0}
+.phead h3{font-size:17px}
 .phead p{margin:0; font-size:12.5px; color:var(--ink-2); max-width:62ch}
 .scroller{overflow-x:auto; overflow-y:hidden}
 
@@ -178,10 +174,7 @@ details.method p strong{color:var(--ink)}
    ========================================================================= */
 @media print{
   :root{
-    color-scheme: light;
-    --plane:#ffffff; --surface:#ffffff; --surface-2:#f5f7f8;
-    --ink:#0f1417; --ink-2:#4d565c; --ink-3:#5c656b;
-    --rule:#d7dce0; --rule-2:#c9d1d4;
+    --plane:#ffffff;
   }
   .skip-link, nav.secnav{display:none!important}
   /* break-avoidance is ignored between flex items, so stacked containers
@@ -207,7 +200,7 @@ details.method p strong{color:var(--ink)}
    Phone (≤390px) — no horizontal page scroll
    ========================================================================= */
 @media (max-width:420px){
-  .wrap{padding:18px 14px 56px}
+  .wrap{margin:0; padding:18px 14px 56px; box-shadow:none}
   .mast{align-items:flex-start}
   .idblock{gap:14px 20px}
 }
@@ -239,14 +232,14 @@ button:hover{border-color:var(--accent)}
 @media screen{.review:has(.editor) .remark{display:none}}
 @media print{.editor{display:none}}
 
-.review h2{font-size:15px; margin:0}
+.review h2{font-family:var(--serif); font-size:20px; margin:0}
 .review p{margin:0}
 .review .remark:not(:empty){margin-top:8px}
 .review .editor{margin-top:0}
 #methods .editor{column-span:all}
 .summary-only{display:none}
 @media print{
-  .wrap{display:block; padding:0}
+  .wrap{display:block; max-width:none; margin:0; padding:0; box-shadow:none}
   .mast{margin-bottom:14px}
   .scroller{overflow:visible}
   tr{break-inside:avoid}

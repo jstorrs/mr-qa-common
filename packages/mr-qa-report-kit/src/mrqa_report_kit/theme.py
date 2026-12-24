@@ -16,13 +16,13 @@ class Theme:
     """Colors and font for a report's figures."""
 
     cmap: str = "gray"  # images
-    accent: str = "#2a78d6"  # page `--accent`; the first series
+    accent: str = "#0b6787"  # page `--accent`; the first series
     secondary: str = "#eb6834"  # the second series
     overlay: str = "#eb6834"  # what is drawn on an image: ROIs, outlines, lines
-    ink: str = "#0f1417"  # page `--ink`; axis labels and text
-    muted: str = "#5c656b"  # page `--ink-3`; ticks and reference lines
-    rule: str = "#c9d1d4"  # page `--rule-2`; axis edges
-    grid: str = "#e0e5e7"  # page `--rule`; grid lines
+    ink: str = "#12191e"  # page `--ink`; axis labels and text
+    muted: str = "#51606a"  # page `--ink-3`; ticks and reference lines
+    rule: str = "#b4c0c8"  # page `--rule-2`; axis edges
+    grid: str = "#d3dadf"  # page `--rule`; grid lines
     font_family: str | None = None  # None keeps matplotlib's
     font_size: float | None = None  # points; None keeps matplotlib's
 
