@@ -3,8 +3,8 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import { buildTree } from '../../src/core/tree';
 import { expandArchives } from '../../src/shell/archive';
 import { scan } from '../../src/shell/scan';
-import { buildZip, cat, eocd, randomBytes } from './zip-bytes';
-import type { Spec } from './zip-bytes';
+import { buildZip, cat, eocd, randomBytes } from '../../src/testing/zip-bytes';
+import type { Spec } from '../../src/testing/zip-bytes';
 
 const picked = (relPath: string, bytes: Uint8Array<ArrayBuffer>) => ({ file: new File([bytes], relPath.slice(relPath.lastIndexOf('/') + 1)), relPath });
 const zip = (relPath: string, specs: Spec[]) => picked(relPath, buildZip(specs).bytes);

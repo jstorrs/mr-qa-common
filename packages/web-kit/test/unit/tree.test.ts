@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import { parseHeader } from '../../src/core/header';
-import { baseElements, el, part10 } from './dicom-bytes';
+import { baseElements, el, part10 } from '../../src/testing/dicom-bytes';
 import { buildTree } from '../../src/core/tree';
-import { mk } from './helpers';
+import { mk } from '../../src/testing/instance';
 
 describe('buildTree', () => {
   test('empty', () => {

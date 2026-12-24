@@ -6,14 +6,15 @@ own analyses.
 | Module | What it does | Needs |
 | --- | --- | --- |
 | `convert.session` | Converts a DICOM directory with dcm2niix and files each series under a readable name | `[convert]` |
+| `convert.command` | The import command, which each project runs under its own name | `[convert]` |
 | `convert.flags`, `convert.naming`, `convert.filing` | The dcm2niix flags and file names an import uses, with no files or processes, so a browser page can follow them | |
 | `nifti` | Decodes NIfTI bytes | `[nifti]` |
 | `page.naming`, `page.series`, `page.bridge` | What a browser page's Python worker calls: file names from bytes, one series run with its failure as a value, and strict JSON out | |
 | `documents` | Strict JSON text, the same from a command and a page | |
 | `versions` | The installed version of a distribution | |
-| `sidecar`, `paths` | Parses a BIDS sidecar, and finds the one beside a NIfTI | |
+| `sidecar`, `fields`, `paths` | Parses a BIDS sidecar, reads its fields as the types they should have, and finds the one beside a NIfTI | |
 | `rename` | Writes a file or moves a directory into place, all or nothing | |
-| `path_arguments` | Expands wildcards and compares paths for a command line | |
+| `path_arguments`, `diagnostics` | What a command line needs: wildcards, checks on its outputs, and warnings printed with the scan's name | |
 | `exceptions`, `warn` | The error classes both projects build on, and warnings that name the caller's line | |
 | `testing` | A stub dcm2niix for tests | |
 

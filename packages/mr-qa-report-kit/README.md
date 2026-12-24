@@ -10,6 +10,7 @@ kit.stylesheet(project_css)  # base rules, then the project's own
 kit.controls()  # "Full report" or "Summary" print layout
 kit.review_script()  # inspector review, finalized as a script-free copy
 kit.figure("signal", "Signal", "Mean signal.", svg_bytes)
+kit.Theme(accent="#8a1538").rc_params()  # figure colors, for matplotlib.rc_context
 ```
 
 ## What a page must provide

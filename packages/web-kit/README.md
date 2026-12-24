@@ -12,7 +12,7 @@ so its two workers end up in the project's single HTML file.
 ## Install
 
 ```console
-$ npm install https://github.com/jstorrs/mr-qa-common/releases/download/web-kit-0.4.0/mr-qa-web-kit-0.4.0.tgz
+$ npm install https://github.com/jstorrs/mr-qa-common/releases/download/web-kit-0.5.0/mr-qa-web-kit-0.5.0.tgz
 ```
 
 The project lists the peer dependencies itself, at the versions given here.
@@ -72,3 +72,12 @@ images. The project supplies:
 - A Pyodide worker that calls `serveBridge` with the project's Python module.
 - A `SeriesView`: the table of series, and which of them may be selected.
 - How to read its saved records and write its report index.
+- The page's HTML. Import `@mr-qa/web-kit/shell/qa-page.css` for its style, and
+  the page's own rules after it.
+
+## Testing a page
+
+- `testing/dicom-bytes`, `testing/zip-bytes` and `testing/instance` build small
+  DICOM files, ZIPs and scanned instances for unit tests.
+- `e2e/browsers.mjs` drives Chrome, Firefox and WebKit. `e2e/pages.mjs` holds the
+  tests every QA page must pass, and `e2e/check.mjs` compares records and ZIPs.

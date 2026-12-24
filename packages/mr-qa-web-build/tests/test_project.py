@@ -11,6 +11,8 @@ def _page(name: str, **fields: Any) -> dict[str, Any]:
     return {
         "name": name,
         "output": f"{name}.html",
+        "title": name,
+        "summary": "Does a thing.",
         "roots": ["numpy"],
         "locked": ["nibabel"],
         "workspace": ["x-core"],
@@ -19,7 +21,13 @@ def _page(name: str, **fields: Any) -> dict[str, Any]:
 
 
 def _config(*pages: dict[str, Any]) -> dict[str, Any]:
-    return {"name": "x", "excluded": ["Setup_Tools"], "pages": list(pages)}
+    return {
+        "name": "x",
+        "repository": "https://example.com/x",
+        "siteLabel": "documentation",
+        "excluded": ["Setup_Tools"],
+        "pages": list(pages),
+    }
 
 
 def test_what_two_pages_share_is_listed_once_in_order() -> None:

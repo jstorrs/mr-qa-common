@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { enrichSidecars } from '../../src/core/enrich-sidecars';
 import { buildTree } from '../../src/core/tree';
 import type { Instance, MrHeader } from '../../src/core/types';
-import { mk } from './helpers';
+import { mk } from '../../src/testing/instance';
 
 const header: MrHeader = {
   manufacturer: null, manufacturerModelName: null, institutionName: null, institutionAddress: null,

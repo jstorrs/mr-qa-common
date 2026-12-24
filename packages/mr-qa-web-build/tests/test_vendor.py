@@ -222,7 +222,11 @@ def _project(*pages: tuple[str, tuple[str, ...]]) -> Project:
     return Project(
         name="x",
         root=Path(),
-        pages=tuple(Page(name, f"{name}.html", roots, (), ()) for name, roots in pages),
+        repository="https://example.com/x",
+        site_label="documentation",
+        pages=tuple(
+            Page(name, f"{name}.html", name, "", roots, (), ()) for name, roots in pages
+        ),
         excluded=frozenset(),
     )
 

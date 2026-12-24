@@ -1,5 +1,6 @@
-import type { Instance } from '../../src/core/types';
-import { fileSource } from '../../src/shell/source';
+/** An `Instance` as the header scan makes one, for tests of what follows it. */
+import type { Instance } from '../core/types';
+import { fileSource } from '../shell/source';
 
 export interface Spec {
   name?: string;
