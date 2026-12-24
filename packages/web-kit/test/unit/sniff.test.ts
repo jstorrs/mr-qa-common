@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { sniffDicom } from '../../src/core/sniff';
-import { baseElements, concat, el, part10 } from './dicom-bytes';
+import { baseElements, concat, el, part10 } from '../../src/testing/dicom-bytes';
 
 const bytes = (...b: number[]): Uint8Array => Uint8Array.from(b);
 const ascii = (s: string): Uint8Array => new TextEncoder().encode(s);

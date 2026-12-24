@@ -21,6 +21,7 @@ from mrqa_web_build.notices import (
     parse_fragment,
     render,
     unknown_notice_files,
+    unnamed_pins,
 )
 
 MIT = "MIT License\n\nCopyright (c) 2026 Judd Storrs"
@@ -402,3 +403,24 @@ def test_a_vendored_lock_unlike_the_statement_is_refused(
         match=r"^pyodide-lock\.json: .*web/vendor/.*web/node_modules/",
     ):
         check_vendored_lock(vendored, UPSTREAM, excluded)
+
+
+def test_a_pin_the_notices_do_not_name_is_found() -> None:
+    notices = (
+        "## Pyodide 1.0.0\n\n## dcm2niix v1 (via @niivue/dcm2niix 1.3.2)\n\n"
+        "## fflate 0.8.3\n\n## @mr-qa/web-kit 0.4.0\n"
+    )
+    kit = "https://example.com/web-kit-{}/mr-qa-web-kit-{}.tgz"
+    pins = {
+        "pyodide": "1.0.0",
+        "@niivue/dcm2niix": "1.3.2",
+        "fflate": "0.8.3",
+        "@mr-qa/web-kit": kit.format("0.4.0", "0.4.0"),
+    }
+    assert unnamed_pins(pins, notices) == []
+    assert unnamed_pins(dict.fromkeys(pins, "9.9.9"), notices) == [
+        "Pyodide 9.9.9",
+        "dcm2niix (via @niivue/dcm2niix 9.9.9)",
+        "fflate 9.9.9",
+        "@mr-qa/web-kit 9.9.9",
+    ]

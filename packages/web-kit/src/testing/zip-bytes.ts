@@ -1,6 +1,6 @@
 /** Test-only ZIP writer with knobs for malformed and unusual archives (flags, extras, ZIP64, comments). */
 import { deflateRawSync } from 'node:zlib';
-import { crc32 } from '../../src/core/crc32';
+import { crc32 } from '../core/crc32';
 
 export const u16 = (n: number): number[] => [n & 255, (n >>> 8) & 255];
 export const u32 = (n: number): number[] => [n & 255, (n >>> 8) & 255, (n >>> 16) & 255, (n >>> 24) & 255];

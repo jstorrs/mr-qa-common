@@ -45,6 +45,7 @@ def _loaded(module: str) -> list[str]:
         "convert.naming",
         "documents",
         "exceptions",
+        "fields",
         "page.bridge",
         "page.naming",
         "page.series",

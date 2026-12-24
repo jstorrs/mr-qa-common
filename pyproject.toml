@@ -36,6 +36,9 @@ convention = "numpy"
 
 [tool.ruff.lint.per-file-ignores]
 "**/tests/**" = ["S101", "D"]
+# What the commands print is their output.
+"packages/mr-qa-scan-kit/src/mrqa_scan_kit/convert/command.py" = ["T201"]
+"packages/mr-qa-scan-kit/src/mrqa_scan_kit/diagnostics.py" = ["T201"]
 # Stubs mirror external signatures verbatim, such as the dcm2niix wrapper's `bin`.
 "stubs/**" = ["A001", "D"]
 

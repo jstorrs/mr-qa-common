@@ -9,7 +9,7 @@ import {
   triState,
 } from '../../src/core/selection';
 import { buildTree } from '../../src/core/tree';
-import { mk } from './helpers';
+import { mk } from '../../src/testing/instance';
 
 const { patients } = buildTree([
   mk({ study: 'S1', series: 'E1', num: 1 }),

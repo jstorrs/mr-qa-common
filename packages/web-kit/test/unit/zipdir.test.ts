@@ -16,7 +16,7 @@ import {
   readZipDirectory,
 } from '../../src/core/zipdir';
 import type { ReadRange, ZipEntryInfo } from '../../src/core/zipdir';
-import { buildZip, cat, centralRecord, dos, eocd, eocd64, extraField, locator64, prng, randomBytes, u16, u32, u64 } from './zip-bytes';
+import { buildZip, cat, centralRecord, dos, eocd, eocd64, extraField, locator64, prng, randomBytes, u16, u32, u64 } from '../../src/testing/zip-bytes';
 
 /** Serve ranges of an in-memory archive and record them. */
 const reader = (bytes: Uint8Array) => {

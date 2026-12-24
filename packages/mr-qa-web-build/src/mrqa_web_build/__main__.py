@@ -5,8 +5,9 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from .links import check_links
-from .notices import check_notices, write_notices
+from .notices import check_notices, check_pins, write_notices
 from .project import read_project
+from .site import assemble
 from .vendor import fetch_locked_wheel, vendor
 
 
@@ -21,8 +22,15 @@ def _parser() -> argparse.ArgumentParser:
     notices = commands.add_parser(
         "notices", help="write web/THIRD_PARTY_NOTICES.md from web/vendor"
     )
-    notices.add_argument(
+    mode = notices.add_mutually_exclusive_group()
+    mode.add_argument(
         "--check", action="store_true", help="fail if the committed file is stale"
+    )
+    mode.add_argument(
+        "--pins",
+        action="store_true",
+        help="fail if the committed file does not name the versions web/package.json "
+        "pins; needs neither web/vendor nor the npm install",
     )
     fetch = commands.add_parser(
         "fetch", help="download wheels pinned in uv.lock, checking their hashes"
@@ -33,6 +41,11 @@ def _parser() -> argparse.ArgumentParser:
         "links", help="check that a built site's relative links resolve"
     )
     links.add_argument("site", type=Path)
+    site = commands.add_parser(
+        "site", help="put web/dist's pages under app/ in a copy of a built site"
+    )
+    site.add_argument("root", type=Path, help="the site's root, such as built docs")
+    site.add_argument("out", type=Path, help="the directory to write")
     return parser
 
 
@@ -45,6 +58,8 @@ def main(argv: Sequence[str] | None = None) -> None:
             vendor(read_project(root))
         case "notices" if args.check:
             check_notices(read_project(root))
+        case "notices" if args.pins:
+            check_pins(read_project(root))
         case "notices":
             write_notices(read_project(root))
         case "fetch":
@@ -53,6 +68,8 @@ def main(argv: Sequence[str] | None = None) -> None:
                 fetch_locked_wheel(root, name, args.out)
         case "links":
             check_links(args.site)
+        case "site":
+            assemble(read_project(root), args.root, args.out)
 
 
 if __name__ == "__main__":

@@ -43,6 +43,7 @@ __all__ = [
     "NpmPackage",
     "Wheel",
     "check_notices",
+    "check_pins",
     "check_pyodide_pin",
     "check_vendored_lock",
     "licence_label",
@@ -563,4 +564,42 @@ def check_notices(project: Project) -> None:
         raise SystemExit(
             f"web/{OUTPUT} is stale or missing; regenerate it with "
             "`make web-notices` and commit it"
+        )
+
+
+def unnamed_pins(pins: Mapping[str, str], notices: str) -> list[str]:
+    """Return the headings `notices` lacks for the npm versions in `pins`.
+
+    A pin is a version, or the URL of a tarball named for one.
+    """
+    headings = re.findall(r"^## (.+)$", notices, re.MULTILINE)
+    missing = []
+    for name, pin in pins.items():
+        if name == "@niivue/dcm2niix":  # headed by the dcm2niix it carries
+            via = f"(via {name} {pin})"
+            if not any(
+                re.fullmatch(rf"dcm2niix .*{re.escape(via)}", h) for h in headings
+            ):
+                missing.append(f"dcm2niix {via}")
+            continue
+        tarball = re.search(r"-(\d+\.\d+\.\d+)\.tgz$", pin)
+        title = "Pyodide" if name == "pyodide" else name
+        heading = f"{title} {tarball[1] if tarball else pin}"
+        if heading not in headings:
+            missing.append(heading)
+    return missing
+
+
+def check_pins(project: Project) -> None:
+    """Exit naming every npm pin the committed file does not name.
+
+    `check_notices` compares the whole file, but needs the vendored packages and
+    the npm install. This catches a pin bumped without regenerating the file.
+    """
+    pins = json.loads((project.web / "package.json").read_text("utf-8"))["dependencies"]
+    path = project.web / "THIRD_PARTY_NOTICES.md"
+    if missing := unnamed_pins(pins, path.read_text("utf-8")):
+        raise SystemExit(
+            f"{path} has no heading for: {', '.join(missing)}. "
+            "Run `python -m mrqa_web_build notices`"
         )

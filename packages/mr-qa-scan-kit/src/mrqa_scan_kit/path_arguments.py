@@ -1,14 +1,16 @@
 """Path arguments as a command line delivers them, for every command.
 
-Wildcard expansion for shells that do not expand their own, and the check that
-an output flag does not name a file the command reads. A leaf module over the
+Wildcard expansion for shells that do not expand their own, and the checks that
+an output flag does not name a file the command reads and that no two inputs
+would write the same output. A leaf module over the
 standard library, so a report command can use it without importing the
 calculation stack.
 """
 
 import glob
 import re
-from collections.abc import Sequence
+import unicodedata
+from collections.abc import Iterable, Sequence
 from pathlib import Path
 
 # The characters that make an argument a pattern rather than a name.
@@ -56,3 +58,23 @@ def same_file(a: str | Path, b: str | Path) -> bool:
         return first.samefile(second)
     except OSError:
         return first.resolve() == second.resolve()
+
+
+def shared_outputs(planned: Iterable[tuple[str, str]]) -> dict[str, tuple[str, ...]]:
+    """Return each output that several inputs would write, with those inputs.
+
+    `planned` pairs each output with its input. A batch names its outputs by the
+    scan, so scans of the same name in different directories collide. Writing
+    them in turn would leave only the last. Outputs are compared ignoring case,
+    because macOS and Windows write `LOC` and `loc` to one file, and each is
+    named as its first input wrote it.
+    """
+    groups: dict[str, tuple[str, list[str]]] = {}
+    for output, source in planned:
+        key = unicodedata.normalize("NFC", output).casefold()
+        groups.setdefault(key, (output, []))[1].append(source)
+    return {
+        output: tuple(sources)
+        for output, sources in groups.values()
+        if len(sources) > 1
+    }

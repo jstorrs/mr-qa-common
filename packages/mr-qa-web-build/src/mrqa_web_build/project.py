@@ -16,6 +16,8 @@ and the JavaScript half of a build cannot disagree about a page.
       "name": "qa",
       "input": "index.html",
       "output": "fmri-qa.html",
+      "title": "fMRI stability QA",
+      "summary": "Analyzes phantom scans and writes a report.",
       "budgetMB": 72,
       "roots": ["numpy", "scipy"],
       "locked": ["nibabel"],
@@ -29,7 +31,8 @@ and the JavaScript half of a build cannot disagree about a page.
 the wheels taken from the url and hash in `uv.lock`, and `workspace` the
 project's own distributions in the order they are unpacked. The first page is
 the main one: it alone carries dcm2niix, and its Pyodide packages must include
-every other page's. `excluded` packages are left out of Pyodide's lock.
+every other page's. `title` and `summary` describe a page on the site's landing
+page. `excluded` packages are left out of Pyodide's lock.
 """
 
 import json
@@ -49,6 +52,8 @@ class Page:
 
     name: str
     output: str  # its file name in web/dist
+    title: str
+    summary: str  # a sentence or two
     roots: tuple[str, ...]
     locked: tuple[str, ...]
     workspace: tuple[str, ...]
@@ -60,6 +65,8 @@ class Project:
 
     name: str
     root: Path
+    repository: str  # its URL
+    site_label: str  # what the site's root is, as a link says it
     pages: tuple[Page, ...]
     excluded: frozenset[str]  # normalized names
 
@@ -104,6 +111,8 @@ def parse_project(config: Mapping[str, object], root: Path) -> Project:
         return Page(
             name=str(entry["name"]),
             output=str(entry["output"]),
+            title=str(entry["title"]),
+            summary=str(entry["summary"]),
             roots=names("roots"),
             locked=names("locked"),
             workspace=names("workspace"),
@@ -116,14 +125,23 @@ def parse_project(config: Mapping[str, object], root: Path) -> Project:
         excluded = frozenset(
             canonicalize_name(n) for n in cast("list[str]", config["excluded"])
         )
-        name = str(config["name"])
+        name, repository, site_label = (
+            str(config[key]) for key in ("name", "repository", "siteLabel")
+        )
     except KeyError as missing:
         raise ValueError(f"web/build.json: no {missing.args[0]!r}") from None
     if not pages:
         raise ValueError("web/build.json: no pages")
     if len({p.name for p in pages}) != len(pages):
         raise ValueError("web/build.json: two pages share a name")
-    return Project(name=name, root=root, pages=pages, excluded=excluded)
+    return Project(
+        name=name,
+        root=root,
+        repository=repository,
+        site_label=site_label,
+        pages=pages,
+        excluded=excluded,
+    )
 
 
 def read_project(root: Path) -> Project:

@@ -6,8 +6,8 @@ import type { ZipEntryInfo } from '../../src/core/zipdir';
 import { scan } from '../../src/shell/scan';
 import { PUSH_BYTES, canInflate, readArchive, zipEntrySource } from '../../src/shell/zip-source';
 import type { ArchiveBlob } from '../../src/shell/zip-source';
-import { buildZip, extraField, randomBytes } from './zip-bytes';
-import type { Spec } from './zip-bytes';
+import { buildZip, extraField, randomBytes } from '../../src/testing/zip-bytes';
+import type { Spec } from '../../src/testing/zip-bytes';
 
 /** A Blob wrapper that records every range sliced from it. */
 const spy = (bytes: Uint8Array<ArrayBuffer>) => {

@@ -10,7 +10,7 @@ import type { SeriesNode } from '../../src/core/types';
 import { restore, type RestoreOptions } from '../../src/shell/restore';
 import { openSession } from '../../src/shell/session';
 import { fileSource, type ScanInput } from '../../src/shell/source';
-import { mk } from './helpers';
+import { mk } from '../../src/testing/instance';
 
 interface Plain {
   readonly facts: null;

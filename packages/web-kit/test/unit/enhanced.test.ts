@@ -3,7 +3,7 @@ import { ESCALATED_BYTES, HEADER_BYTES, parseHeader, readOutcome } from '../../s
 import { buildTree } from '../../src/core/tree';
 import type { HeaderOutcome, Instance } from '../../src/core/types';
 import { fileSource } from '../../src/shell/source';
-import { concat, el, part10, pixelData, sequence, u16 } from './dicom-bytes';
+import { concat, el, part10, pixelData, sequence, u16 } from '../../src/testing/dicom-bytes';
 
 const enhancedMR = '1.2.840.10008.5.1.4.1.1.4.1';
 

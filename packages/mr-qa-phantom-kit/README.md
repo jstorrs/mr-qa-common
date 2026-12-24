@@ -56,5 +56,13 @@ the middle, in the central slice:
 The [module](src/mrqa_phantom_kit/coil.py) lists their dimensions, sources and
 what is not modeled.
 
+## Settings and files
+
+`mrqa_phantom_kit.settings` checks a simulation's settings (`check_range`),
+reads them from JSON with the types of their defaults (`read_json`,
+`typed_as`), and holds the `Preset` and `InvalidSettingError` classes.
+`mrqa_phantom_kit.files` rounds images to 16-bit samples (`stored`) and zips
+files so that the same files give the same bytes (`zip_files`).
+
 It needs numpy and scipy and reads no files, so it runs under Pyodide. Each
 project keeps its own phantom, made of these shapes.

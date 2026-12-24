@@ -1,7 +1,7 @@
 import { crc32 as reference } from 'node:zlib';
 import { describe, expect, test } from 'vitest';
 import { crc32 } from '../../src/core/crc32';
-import { randomBytes } from './zip-bytes';
+import { randomBytes } from '../../src/testing/zip-bytes';
 
 describe('crc32', () => {
   test('known vectors', () => {

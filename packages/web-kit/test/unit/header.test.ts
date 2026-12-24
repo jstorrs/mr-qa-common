@@ -22,7 +22,7 @@ import {
   sequence,
   u16,
   u32,
-} from './dicom-bytes';
+} from '../../src/testing/dicom-bytes';
 import { fileSource } from '../../src/shell/source';
 
 const mrClass = '1.2.840.10008.5.1.4.1.1.4';
