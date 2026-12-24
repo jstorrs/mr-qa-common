@@ -3,7 +3,7 @@
  * and turns `call`s into promises of the bridge's JSON strings.
  */
 import { takeAssets } from './embedded-assets';
-import { isFromWorker, type BaseBridge, type BootStage, type BridgeCall, type FromWorker, type ToWorker } from './pyodide-protocol';
+import { isFromWorker, type BaseBridge, type BootStage, type BridgeCall, type FromWorker, type Generated, type ToWorker } from './pyodide-protocol';
 
 /** Failure during startup and a crash after readiness are both terminal. */
 type PythonTransition =
@@ -25,9 +25,12 @@ export interface Python<B extends BaseBridge = BaseBridge> {
   readonly ready: Promise<string>;
   /** Run one bridge function; resolves with its JSON string, verbatim. */
   call(...call: BridgeCall<B>): Promise<string>;
+  /** Simulate a scan. `onProgress` gets the fraction done, from a simulator that reports it. */
+  generate(args: readonly string[], onProgress?: (fraction: number) => void): Promise<Generated>;
 }
 
-type Pending = { readonly resolve: (v: string) => void; readonly reject: (e: Error) => void };
+type Answer = string | Generated;
+type Pending = { readonly resolve: (v: Answer) => void; readonly reject: (e: Error) => void; readonly onProgress?: (fraction: number) => void };
 
 /** `createWorker` makes the project's own worker, which calls `serveBridge` (pyodide-worker.ts). */
 export const startPython = <B extends BaseBridge = BaseBridge>(createWorker: () => Worker, onEvent: (event: BootEvent) => void): Python<B> => {
@@ -54,7 +57,7 @@ export const startPython = <B extends BaseBridge = BaseBridge>(createWorker: () 
     onEvent(state);
   };
 
-  const settle = (id: number, outcome: { value: string } | { error: Error }): void => {
+  const settle = (id: number, outcome: { value: Answer } | { error: Error }): void => {
     const p = pending.get(id);
     if (!p) {
       fatal(`The Python worker answered call ${id}, which the page is not waiting for.`);
@@ -84,6 +87,14 @@ export const startPython = <B extends BaseBridge = BaseBridge>(createWorker: () 
       case 'result':
         settle(message.id, { value: message.value });
         return;
+      case 'progress':
+        pending.get(message.id)?.onProgress?.(message.value);
+        return;
+      case 'generated': {
+        const { summary, pixels, archive } = message;
+        settle(message.id, { value: { summary, pixels, archive } });
+        return;
+      }
       case 'error':
         if (message.id === undefined) fatal(message.message);
         else settle(message.id, { error: new Error(message.message) });
@@ -107,15 +118,18 @@ export const startPython = <B extends BaseBridge = BaseBridge>(createWorker: () 
     fatal(`The Python worker could not start: ${e instanceof Error ? e.message : String(e)}`);
   }
 
-  const call = async (...[fn, args]: BridgeCall<B>): Promise<string> => {
+  /** Post one request once Python is ready; the promise settles with its answer. */
+  const request = async (message: (id: number) => object, onProgress?: Pending['onProgress']): Promise<Answer> => {
     await ready;
     if ('reason' in state) throw state.reason;
     const id = nextId++;
-    const message = { type: 'call', id, fn, args };
-    return new Promise<string>((resolve, reject) => {
-      worker!.postMessage(message); // ready resolved, so the worker exists; a DataCloneError rejects this call only
-      pending.set(id, { resolve, reject });
+    return new Promise<Answer>((resolve, reject) => {
+      worker!.postMessage(message(id)); // ready resolved, so the worker exists; a DataCloneError rejects this request only
+      pending.set(id, { resolve, reject, ...(onProgress ? { onProgress } : {}) });
     });
   };
-  return { get state() { return state; }, ready, call };
+  const call = async (...[fn, args]: BridgeCall<B>): Promise<string> => (await request((id) => ({ type: 'call', id, fn, args }))) as string;
+  const generate = async (args: readonly string[], onProgress?: (fraction: number) => void): Promise<Generated> =>
+    (await request((id) => ({ type: 'generate', id, args }), onProgress)) as Generated;
+  return { get state() { return state; }, ready, call, generate };
 };

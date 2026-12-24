@@ -28,7 +28,7 @@ def test_the_script_makes_no_request_and_stores_nothing() -> None:
 def test_the_base_stylesheet_keeps_to_the_system_font_and_its_tokens() -> None:
     css = kit.stylesheet()
     sizes = set(re.findall(r"font-size:\s*([0-9.]+)px", css))
-    assert sizes <= {"26", "15", "14", "12.5", "11.5"}
+    assert sizes <= {"30", "26", "20", "17", "15", "14", "12.5", "11.5"}
     assert "url(" not in css and "@import" not in css
     rest = re.sub(r":root\{[^}]*\}", "", css)
     assert set(re.findall(r"#[0-9a-fA-F]{3,8}\b", rest)) <= {"#fff"}

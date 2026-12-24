@@ -1,4 +1,4 @@
-/** A generator page's form: builds the controls, reads them into settings and writes settings into them. */
+/** The simulator's form: builds the controls, reads them into settings and writes settings into them. */
 import type { Field, FieldGroup, FormSpec, NumberField, Presets } from '../core/generator';
 import { h } from './ui/h';
 
@@ -8,6 +8,8 @@ export interface GeneratorForm<S> {
   /** The settings as entered, or null when a control holds something invalid (the browser then says which). */
   read(): S | null;
   write(settings: S): void;
+  /** Put a ready-made scan in the form, keeping what a preset leaves alone. */
+  preset(key: string): void;
 }
 
 /** A part of the form the project builds itself, for settings that are not one number or one choice each. */
@@ -117,10 +119,13 @@ export const mountForm = <S extends object>({ form, host, spec, presets, section
   form.addEventListener('input', (e) => {
     if (e.target !== preset) update();
   });
-  preset.addEventListener('change', () => {
-    const chosen = spec.presets.find((p) => p.key === preset.value);
+  const pick = (key: string): void => {
+    const chosen = spec.presets.find((p) => p.key === key);
     if (chosen) write(presets.apply(chosen, entered()));
-  });
+  };
+  preset.addEventListener('change', () => pick(preset.value));
 
-  return { entered, read: () => (form.reportValidity() ? entered() : null), write };
+  return {
+    preset: pick,
+    entered, read: () => (form.reportValidity() ? entered() : null), write };
 };

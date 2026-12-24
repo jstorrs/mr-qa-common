@@ -1,20 +1,22 @@
 {
   "name": "@mr-qa/web-kit",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "The offline browser page shared by the MR QA projects: DICOM and NIfTI intake, conversion, runs, saved sessions and the Pyodide worker",
   "type": "module",
-  "license": "MIT",
+  "license": "MIT AND OFL-1.1",
   "files": [
     "src",
     "build",
-    "e2e"
+    "e2e",
+    "LICENSE-IBM-Plex.txt"
   ],
   "exports": {
     "./ambient": "./src/types/ambient.d.ts",
     "./build/*": "./build/*",
     "./e2e/*": "./e2e/*",
-    "./shell/generator.css": "./src/shell/generator.css",
+    "./shell/simulator.css": "./src/shell/simulator.css",
     "./shell/qa-page.css": "./src/shell/qa-page.css",
+    "./shell/theme.css": "./src/shell/theme.css",
     "./*": "./src/*.ts"
   },
   "bin": {

@@ -50,18 +50,31 @@ export default webConfig(import.meta.dirname);
 `vite build` makes the first page, `vite build --mode <name>` another, and
 `mr-qa-size-check` fails when a page is over its budget.
 
-## Scan generator pages
+## Style
 
-A page that makes synthetic scans with the project's own Python is built from
-`core/generator` and `shell/generator-*`: the form with its presets, the worker,
-the download, and loading saved settings back. `shell/slice-viewer` shows the
-images. The project supplies:
+`shell/theme.css` holds the colours, fonts and controls every page shares, dark
+and light by the computer's setting. `shell/qa-page.css` adds the opening screen
+and `shell/simulator.css` the simulator. The fonts are IBM Plex, embedded, so a
+page's Content-Security-Policy needs `font-src data:`.
 
-- a Python module with `generate`, which `shell/generator-worker` describes, and
+- `shell/views`: the header's views (`#app-views`), one shown at a time.
+- `shell/ui/status`: a verdict's mark and word, and the bar that shows a reading
+  against its limits. Status is never shown by colour alone.
+- `shell/ui/image-panel` and `shell/ui/slice-strip`: a slice with what was
+  measured drawn on it, and the thumbnails that choose a slice.
+
+## Simulating a scan in the page
+
+`shell/simulator` makes synthetic scans with the project's own Python, in the
+worker that also analyzes them. The project supplies:
+
+- a Python module with `generate`, named as `generator` to `serveBridge`, and
   the form's defaults, limits and presets as JSON;
-- the fields, as `FieldGroup`s;
-- the page's HTML, with the ids `shell/generator-page` lists. Import
-  `@mr-qa/web-kit/shell/generator.css` for its style.
+- the fields, as `FieldGroup`s (`shell/generator-form`);
+- how its images are shown, and the readings to expect.
+
+Simulated scans are NIfTI with sidecars, never DICOM, so that they cannot pass
+for a scanner's own files.
 
 ## What a QA page supplies
 

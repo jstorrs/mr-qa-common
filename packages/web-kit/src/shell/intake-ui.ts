@@ -99,6 +99,8 @@ export interface IntakeArea<V extends SeriesView = SeriesView, S extends Restore
   isNifti(): boolean;
   /** Enable or disable opening and selection controls as the Python runtime becomes available. */
   setEnabled(enabled: boolean): void;
+  /** Open files the page made itself, as if they had been chosen. Resolves when they are on the page. */
+  openFiles(files: readonly File[]): Promise<void>;
   /** Called after the phase or the selection changed. */
   onChange(cb: () => void): void;
   phase(): Phase;
@@ -443,6 +445,7 @@ export const mountIntake = <R extends string, V extends SeriesView, S extends Re
     allowed: () => view?.allowed() ?? false,
     view: () => view,
     isNifti,
+    openFiles: (files) => open(() => Promise.resolve({ files: pickedFromFiles(files), errors: 0 })),
     setEnabled: (value) => {
       enabled = value;
       if (!enabled && state.phase === 'scanning') cancel();

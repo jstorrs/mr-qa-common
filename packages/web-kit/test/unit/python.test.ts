@@ -82,3 +82,21 @@ test('readiness and a subsequent crash are visible during notification, and the 
   expect(worker.postMessage).toHaveBeenCalledTimes(2);
   expect(worker.terminate).toHaveBeenCalledTimes(1);
 });
+
+test('a simulated scan reports its progress and hands over its buffers', async () => {
+  const python = startPython(createWorker, vi.fn());
+  const onProgress = vi.fn();
+  const scan = python.generate(['{}', '20261224'], onProgress);
+  const refused = python.generate(['{}']);
+  send({ type: 'ready', contract: '{}' });
+  await python.ready;
+  expect(worker.postMessage).toHaveBeenCalledWith({ type: 'generate', id: 0, args: ['{}', '20261224'] });
+  send({ type: 'progress', id: 0, value: 0.5 });
+  const made = { summary: '{}', pixels: new ArrayBuffer(2), archive: new ArrayBuffer(4) };
+  send({ type: 'generated', id: 0, ...made });
+  send({ type: 'error', id: 1, message: 'snr is too low' });
+  await expect(scan).resolves.toEqual(made);
+  await expect(refused).rejects.toThrow('snr is too low');
+  expect(onProgress).toHaveBeenCalledWith(0.5);
+  expect(python.state.type).toBe('ready');
+});

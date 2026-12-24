@@ -1,0 +1,25 @@
+/* Simulating a scan inside a QA page. See simulator.ts. */
+.fault-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.fault-tiles button { display: flex; flex-direction: column; gap: 8px; padding: 8px; border: 0; background: var(--bg); text-align: left; line-height: 1.35; font-size: 13px; }
+.fault-tiles span[role=img] { width: 100%; aspect-ratio: 1; background-color: #000; }
+.simulator { flex: 1; display: grid; grid-template-columns: minmax(280px, 340px) minmax(0, 1fr) minmax(260px, 320px); align-items: stretch; }
+.simulator > * { padding: 20px; min-width: 0; }
+.simulator > form, .simulator > aside { background: var(--panel); }
+.simulator fieldset { margin: 16px 0 0; padding: 0; border: 0; border-top: 1px solid var(--line); min-width: 0; }
+.simulator legend { float: left; width: 100%; padding: 12px 0 6px; font-weight: 600; }
+.simulator legend + * { clear: both; }
+.simulator .field { display: grid; grid-template-columns: minmax(0, 1fr) 7.5rem; gap: 0 12px; align-items: center; padding: 4px 0; }
+.simulator .field small { grid-column: 1 / -1; }
+.simulator .field.preset, .simulator .field.wide { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.simulator .field.preset label { font-weight: 600; }
+.simulator .field :is(input, select) { width: 100%; }
+.simulator .image { width: min(100%, 68vh); margin: 0 auto; aspect-ratio: 1; background: #000; image-rendering: pixelated; }
+.simulator figcaption { text-align: center; color: var(--mute); }
+.simulator .error { color: var(--fail); overflow-wrap: anywhere; }
+.simulator .stale { color: var(--marginal); }
+.simulator :is(.error, .status-line):empty { display: none; }
+.readings { width: 100%; border-collapse: collapse; }
+.readings :is(th, td) { padding: 8px 0; border-bottom: 1px solid var(--line); text-align: left; font-weight: 400; }
+.readings td { text-align: right; font-family: var(--mono); white-space: nowrap; }
+@media (max-width: 1100px) { .simulator { grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); } .simulator > aside { grid-column: 1 / -1; } }
+@media (max-width: 760px) { .simulator { grid-template-columns: minmax(0, 1fr); } }

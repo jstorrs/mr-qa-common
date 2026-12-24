@@ -1,5 +1,5 @@
 /**
- * A synthetic-scan generator page's settings, apart from its DOM: the form's fields, the presets, and how pixels are
+ * A scan simulator's settings, apart from its DOM: the form's fields, the presets, and how pixels are
  * shown. The defaults, limits and presets come from the project's Python, which checks the settings again.
  */
 

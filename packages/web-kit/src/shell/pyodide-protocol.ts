@@ -22,12 +22,32 @@ export const BOOT_STAGES: readonly BootStage[] = ['decode', 'runtime', 'packages
 /** Main thread to worker. `boot` once, first; `call` after `ready`. `args` are converted with `pyodide.toPy`. */
 export type ToWorker<B extends BaseBridge = BaseBridge> =
   | { readonly type: 'boot'; readonly assets: readonly EncodedAsset[] }
-  | CallMessage<B>;
+  | CallMessage<B>
+  | GenerateMessage;
+
+/** Simulate a scan: `args` are the text arguments of the generator's `generate`, the first being the settings as JSON. */
+export interface GenerateMessage {
+  readonly type: 'generate';
+  readonly id: number;
+  readonly args: readonly string[];
+}
+
+/** What a generator's `generate` returned. */
+export interface Generated {
+  readonly summary: string;
+  /** Little-endian uint16 images laid end to end. */
+  readonly pixels: ArrayBuffer;
+  /** The scan's files as a ZIP. */
+  readonly archive: ArrayBuffer;
+}
 
 export type FromWorker =
   | { readonly type: 'stage'; readonly name: BootStage; readonly elapsedMs: number }
   | { readonly type: 'ready'; readonly contract: string }
   | { readonly type: 'result'; readonly id: number; readonly value: string }
+  /** How far a `generate` is, from 0 to 1. Only from a generator that reports it. */
+  | { readonly type: 'progress'; readonly id: number; readonly value: number }
+  | ({ readonly type: 'generated'; readonly id: number } & Generated)
   /** `id` is absent for a boot failure or a message the worker could not read. */
   | { readonly type: 'error'; readonly id?: number; readonly message: string }
   /** The fetch shim refused a request (the boot carries on; Pyodide reports the failure if it needed the file). */
@@ -65,6 +85,8 @@ export const isToWorker = <B extends BaseBridge>(x: unknown, checks: ArgumentChe
       return Array.isArray(x['assets']) && x['assets'].every(isEncodedAsset);
     case 'call':
       return isId(x['id']) && isBridgeFn(x['fn'], checks) && Array.isArray(x['args']) && checks[x['fn']](x['args']);
+    case 'generate':
+      return isId(x['id']) && Array.isArray(x['args']) && x['args'].every((a) => typeof a === 'string');
     default:
       return false;
   }
@@ -79,6 +101,10 @@ export const isFromWorker = (x: unknown): x is FromWorker => {
       return typeof x['contract'] === 'string';
     case 'result':
       return isId(x['id']) && typeof x['value'] === 'string';
+    case 'progress':
+      return isId(x['id']) && typeof x['value'] === 'number';
+    case 'generated':
+      return isId(x['id']) && typeof x['summary'] === 'string' && x['pixels'] instanceof ArrayBuffer && x['archive'] instanceof ArrayBuffer;
     case 'error':
       return (x['id'] === undefined || isId(x['id'])) && typeof x['message'] === 'string';
     case 'refused':
