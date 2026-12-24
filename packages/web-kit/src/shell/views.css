@@ -5,6 +5,7 @@ main { flex: 1; display: flex; flex-direction: column; }
 #activity:has(#progress:not([hidden]), #outcome:not(:empty)) { padding-block: 12px; border-bottom: 1px solid var(--line); }
 /* What a step finished is said on the opening view, and a problem on every view. */
 #workflow:has(> #open[hidden]) #outcome:not([data-kind="error"]) { display: none; }
+#workflow:has(> #open[hidden]) #activity:not(:has(#progress:not([hidden]), #outcome[data-kind="error"])) { display: none; }
 .tree [data-action="view-nifti"] { min-height: 32px; padding: 0 10px; font-size: 13px; }
 #log { padding: 8px 24px; }
 #run-row { justify-content: flex-end; }
