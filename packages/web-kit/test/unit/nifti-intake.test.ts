@@ -109,6 +109,12 @@ describe('readNiftiFiles', () => {
     await expect(readNiftiFiles([picked('scan.nii'), picked('unrelated.txt')])).rejects.toThrow(/Unmatched file/);
   });
 
+  it("leaves out a scan generator's ground truth, and says so", async () => {
+    const result = await readNiftiFiles([picked('scan.nii'), picked('scan.json', '{}'), picked('ground-truth.json', '{}')]);
+    expect(result.groups).toHaveLength(1);
+    expect(result.omittedGroundTruths).toEqual(['ground-truth.json']);
+  });
+
   it('rejects a partially expanded NIfTI archive with the skipped entry details', () => {
     expect(() => requireCompleteNiftiArchive([{ relPath: 'echo-2/scan.json', reason: 'encrypted' }])).toThrow(/echo-2\/scan.json \(encrypted\)/);
   });

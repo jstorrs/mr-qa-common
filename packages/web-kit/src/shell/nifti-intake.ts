@@ -1,4 +1,5 @@
 import type { OutputFile } from '../core/dcm2niix';
+import { GROUND_TRUTH } from '../core/generator';
 import { HEADER_BYTES } from '../core/header';
 import { byName, type Files } from '../core/run';
 import { sniffDicom } from '../core/sniff';
@@ -9,6 +10,8 @@ export interface NiftiReadResult {
   readonly groups: readonly Files[];
   readonly missingSidecars: readonly string[];
   readonly omittedReports: readonly string[];
+  /** The settings files a scan generator put beside its images. */
+  readonly omittedGroundTruths: readonly string[];
 }
 
 export class MixedInputError extends Error {
@@ -70,7 +73,7 @@ export const readNiftiFiles = async (
     seenPaths.add(entry.path);
   }
   const niftis = entries.filter((entry) => suffix(entry.base) !== undefined);
-  if (niftis.length === 0) return { groups: [], missingSidecars: [], omittedReports: [] };
+  if (niftis.length === 0) return { groups: [], missingSidecars: [], omittedReports: [], omittedGroundTruths: [] };
   for (const entry of entries) {
     if (suffix(entry.base) !== undefined) continue;
     if (/\.(?:dcm|dicom)$/i.test(entry.base) || sniffDicom(await entry.item.source.readPrefix(HEADER_BYTES)) !== 'not-dicom') {
@@ -103,7 +106,8 @@ export const readNiftiFiles = async (
   }
 
   // Any other item could be extensionless DICOM or a file that would otherwise be silently dropped.
-  const paired = new Set([...omittedReports, ...groups.flatMap((group) => [group.nifti.relPath, ...group.attached.map((item) => item.relPath)])]);
+  const omittedGroundTruths = entries.filter(({ base }) => base === GROUND_TRUTH).map(({ item }) => item.relPath);
+  const paired = new Set([...omittedReports, ...omittedGroundTruths, ...groups.flatMap((group) => [group.nifti.relPath, ...group.attached.map((item) => item.relPath)])]);
   const unmatched = entries.filter(({ item }) => !paired.has(item.relPath));
   if (unmatched.length > 0) throw new Error(`Unmatched file alongside NIfTI input: ${unmatched[0]!.path}`);
 
@@ -147,5 +151,5 @@ export const readNiftiFiles = async (
     outputs.push({ nifti, sidecar, companions: companions.sort(byName) });
   }
   outputs.sort((a, b) => byName(a.nifti, b.nifti));
-  return { groups: outputs, missingSidecars, omittedReports };
+  return { groups: outputs, missingSidecars, omittedReports, omittedGroundTruths };
 };

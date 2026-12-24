@@ -278,6 +278,7 @@ export const mountIntake = <R extends string, V extends SeriesView, S extends Re
         render({ ...emptyState('ready'), studies: studiesOf(images), instanceCount: images.length,
           series: new Map(images.map((image) => [image.key, image])) });
         progress.end(`Opened ${plural(images.length, 'NIfTI image')}.`);
+        if (direct.omittedGroundTruths.length > 0) log(`Simulation settings left out: ${direct.omittedGroundTruths.join(', ')}.`);
         if (direct.omittedReports.length > 0) {
           log(`Previous reports left out: ${direct.omittedReports.join(', ')}.`);
           outcome.notify(`Opened the NIfTI files. Left out ${plural(direct.omittedReports.length, 'previous report')}; see Messages for details.`, 'ok');
