@@ -32,9 +32,11 @@ for series in result.series:
 
 ## Marks on simulated images
 
-The simulators burn a checkerboard frame and four AprilTags (family 36h11, ids
-583 to 586) into every image they write, so that it cannot pass for a scan.
-Cells are 1 pixel in a 64 x 64 image and 2 in a 256 x 256 one.
+The simulators burn two AprilTags (family 36h11, ids 583 and 586) into the top
+left and bottom right corners of every image they write, so that it cannot pass
+for a scan. A tag is 10 x 10 pixels in a 64 x 64 image and 20 x 20 in a
+256 x 256 one. The other two corners stay clean, for measures that sample noise
+there.
 
 ```python
 from mrqa_scan_kit.marks import burn_in, find_marks

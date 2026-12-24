@@ -36,11 +36,18 @@ def test_the_mark_scales_with_the_image_and_leaves_the_phantom_alone(
     plain, image = _phantom(size), _marked(size)
     marks = find_marks(image)
     assert marks is not None
-    assert [tag.id for tag in marks.tags] == [583, 584, 585, 586]
+    assert [tag.id for tag in marks.tags] == [583, 586]
     assert {tag.cell for tag in marks.tags} == {cell}
     np.testing.assert_array_equal(marks.mask, mark_layout(image.shape)[0])
     np.testing.assert_array_equal(image[marks.good], plain[marks.good])
     assert not (marks.mask & (plain > 500)).any()
+
+
+def test_two_opposite_corners_and_the_edges_between_are_left_alone() -> None:
+    mask, _ = mark_layout((64, 64))
+    assert mask[:10, :10].all()
+    assert mask[-10:, -10:].all()
+    assert np.count_nonzero(mask) == 200
 
 
 def test_every_image_of_an_integer_series_is_marked_through_a_view() -> None:
@@ -78,16 +85,27 @@ def test_white_is_the_phantoms_signal_so_the_window_is_unchanged() -> None:
 def test_the_mark_survives(change: Callable[[Image], Image]) -> None:
     marks = find_marks(change(_marked(128)))
     assert marks is not None
-    assert len(marks.tags) == 4
+    assert len(marks.tags) == 2
 
 
 def test_a_cropped_image_is_still_marked_and_its_mask_covers_what_is_left() -> None:
-    image = _marked(256)[1:200, 4:253]  # cuts off the lower tags and part of the frame
+    image = _marked(256)[:200, :253]  # cuts off the lower tag
     marks = find_marks(image)
     assert marks is not None
-    assert [tag.id for tag in marks.tags] == [583, 584]
-    whole = mark_layout((256, 256))[0][1:200, 4:253]
-    np.testing.assert_array_equal(marks.mask[:150], whole[:150])
+    assert [tag.id for tag in marks.tags] == [583]
+    whole = mark_layout((256, 256))[0]
+    np.testing.assert_array_equal(marks.mask, whole[:200, :253])
+
+
+@pytest.mark.parametrize(("size", "cut"), [(64, 1), (256, 1), (256, 2)])
+def test_trimming_the_white_ring_off_every_edge_does_not_hide_the_mark(
+    size: int, cut: int
+) -> None:
+    marks = find_marks(_marked(size)[cut:-cut, cut:-cut])
+    assert marks is not None
+    assert [tag.id for tag in marks.tags] == [583, 586]
+    whole = mark_layout((size, size))[0]
+    np.testing.assert_array_equal(marks.mask, whole[cut:-cut, cut:-cut])
 
 
 @pytest.mark.parametrize("size", [8, 64, 256])
@@ -104,4 +122,4 @@ def test_missing_values_do_not_hide_the_mark() -> None:
 
 def test_an_image_too_small_for_the_mark_is_refused() -> None:
     with pytest.raises(ValueError, match="too small"):
-        burn_in(np.ones((20, 64)))
+        burn_in(np.ones((18, 64)))
